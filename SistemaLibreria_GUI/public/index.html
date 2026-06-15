@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca UCSM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --canvas: #F9FAFB;
+            --surface: #FFFFFF;
+            --ink: #18181B;
+            --muted: #71717A;
+            --whisper: rgba(226, 232, 240, 0.5);
+            --ucsm-accent: #27ae60;
+            --ucsm-blue: #026bb8;
+            --ucsm-cyan: #0098d1;
+            --danger: #e74c3c;
+            --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --fluid: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --canvas: #09090B;
+                --surface: #18181B;
+                --ink: #FAFAFA;
+                --muted: #A1A1AA;
+                --whisper: rgba(39, 39, 42, 0.5);
+            }
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            min-height: 100dvh;
+            display: flex;
+            overflow: hidden;
+            line-height: 1.6;
+        }
+
+        .layout-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            width: 100%;
+            height: 100dvh;
+        }
+
+        /* Nav */
+        .brand-panel {
+            background: radial-gradient(circle at top left, var(--surface) 0%, var(--canvas) 100%);
+            border-right: 1px solid var(--whisper);
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; /* Enable scrolling if items overflow */
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 300px; /* offset sidebar */
+            width: calc(100vw - 300px);
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .logo-mark { width: 100px; margin-bottom: 2rem; }
+        .headline { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-bottom: 0.5rem; }
+        .headline span { color: var(--ucsm-accent); }
+        .subtext { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; text-align: justify; }
+
+        .nav-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .nav-btn {
+            background: transparent; border: none; color: var(--muted);
+            font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 600;
+            text-align: left; padding: 1rem 1.5rem; border-radius: 12px;
+            cursor: pointer; transition: all 0.3s var(--fluid); position: relative;
+            overflow: hidden;
+        }
+        .nav-btn::before {
+            content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%;
+            background: var(--ucsm-accent); transform: scaleY(0); transition: transform 0.3s var(--spring);
+            transform-origin: bottom;
+        }
+        .nav-btn:hover { color: var(--ink); background: var(--surface); transform: translateX(5px); }
+        .nav-btn.active { color: var(--ink); background: var(--surface); box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .nav-btn.active::before { transform: scaleY(1); }
+
+        /* Content Area */
+        .content-panel { padding: 3rem; overflow-y: auto; position: relative; }
+        .view-section { display: none; animation: fadeIn 0.4s var(--fluid); position: relative; z-index: 1; }
+        .view-section.active { display: block; }
+
+        /* Metrics Bento */
+        .metrics-bento { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+        .metric-bento-card-1 { grid-column: span 3; }
+        .metric-bento-card-2 { grid-column: span 2; }
+        .metric-bento-card-3 { grid-column: span 2; }
+        .metric-bento-card-4 { grid-column: span 3; }
+        .metric-card {
+            background: var(--surface); padding: 2rem; border-radius: 20px;
+            border: 1px solid var(--whisper); transition: transform 0.4s var(--spring); position: relative; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+        }
+        .metric-card:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(0,0,0,0.05); }
+        .metric-card::after {
+            content: ''; position: absolute; top: 0; right: 0; width: 150px; height: 150px;
+            background: radial-gradient(circle, var(--ucsm-accent) 0%, transparent 70%);
+            opacity: 0.05; border-radius: 50%; transform: translate(50%, -50%);
+        }
+        .metric-value { font-family: 'Outfit', sans-serif; font-size: 3.5rem; font-weight: 800; color: var(--ink); line-height: 1; margin-bottom: 0.5rem; letter-spacing: -1px; }
+        .metric-label { color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; }
+
+        /* Headers & Buttons */
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; }
+        .section-title { font-size: 2rem; font-weight: 800; }
+        .primary-btn {
+            background: var(--ucsm-accent); color: white; border: none; padding: 0.8rem 1.5rem;
+            border-radius: 100px; font-family: 'Outfit', sans-serif; font-weight: 600; cursor: pointer;
+            transition: transform 0.2s var(--spring), box-shadow 0.2s var(--fluid);
+        }
+        .primary-btn:hover { box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3); }
+        .primary-btn:active { transform: scale(0.95); }
+        .secondary-btn {
+            background: transparent; color: var(--ink); border: 1px solid var(--whisper); padding: 0.8rem 1.5rem;
+            border-radius: 100px; font-family: 'Outfit', sans-serif; font-weight: 600; cursor: pointer;
+            transition: all 0.2s var(--fluid);
+        }
+        .secondary-btn:hover { border-color: var(--ink); }
+
+        /* Lists */
+        .data-list { display: flex; flex-direction: column; gap: 1rem; }
+        .data-item {
+            background: var(--surface); border: 1px solid var(--whisper); border-radius: 16px;
+            padding: 1.5rem; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 2rem;
+            transition: all 0.3s var(--fluid);
+        }
+        .data-item:hover { border-color: var(--ucsm-accent); box-shadow: 0 10px 30px rgba(39, 174, 96, 0.05); }
+        .item-mono { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 0.9rem; }
+        .item-title { font-weight: 600; font-size: 1.1rem; }
+        .item-sub { color: var(--muted); font-size: 0.9rem; }
+        .status-badge {
+            background: rgba(39, 174, 96, 0.1); color: var(--ucsm-accent); padding: 0.4rem 1rem;
+            border-radius: 100px; font-weight: 600; font-size: 0.85rem;
+        }
+
+        /* Analytics / Charts */
+        .analytics-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+        .chart-card { background: var(--surface); padding: 1.5rem; border-radius: 20px; border: 1px solid var(--whisper); box-shadow: 0 10px 30px rgba(0,0,0,0.02); position: relative; }
+        .chart-wide { grid-column: span 2; }
+        .chart-card h4 { font-weight: 700; color: var(--ink); margin-bottom: 1rem; font-size: 1.1rem; }
+        @media (max-width: 1024px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+            .chart-wide { grid-column: span 1; }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; z-index: 100;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content {
+            background: var(--surface); padding: 2.5rem; border-radius: 24px;
+            width: 100%; max-width: 500px; transform: translateY(20px); transition: transform 0.3s var(--spring);
+            border: 1px solid var(--whisper);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 1.2rem; }
+        .form-label { display: block; font-size: 0.9rem; color: var(--muted); font-weight: 600; margin-bottom: 0.5rem; }
+        .form-input, .form-select {
+            width: 100%; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--whisper);
+            background: var(--canvas); color: var(--ink); font-family: 'Outfit', sans-serif;
+            font-size: 1rem; transition: all 0.2s;
+        }
+        .form-input:focus, .form-select:focus { outline: none; border-color: var(--ucsm-accent); }
+        .form-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
+        
+        .input-group { display: flex; align-items: stretch; width: 100%; border-radius: 12px; border: 1px solid var(--whisper); overflow: hidden; background: var(--canvas); transition: border-color 0.2s; }
+        .input-group:focus-within { border-color: var(--ucsm-accent); }
+        .input-group input { border: none; flex: 1; border-radius: 0; outline: none; background: transparent; padding: 0.8rem 1rem; font-family: 'Outfit', sans-serif; font-size: 1rem; color: var(--ink); }
+        .input-group .input-addon { background: rgba(39, 174, 96, 0.1); color: var(--ucsm-accent); padding: 0.8rem 1rem; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; border-left: 1px solid var(--whisper); }
+
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    <main class="layout-container">
+        <aside class="brand-panel">
+            <img src="img/ucsm.logo.solo.green.sinfondo.png" alt="UCSM Logo" class="logo-mark" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCI+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iNDAiIGZpbGw9IiMyZWNjNzEiLz48L3N2Zz4='">
+            <h1 class="headline">Biblioteca<br><span>UCSM</span></h1>
+            <p class="subtext">Conectando tu curiosidad con el conocimiento infinito que transformará tu futuro.</p>
+                <nav class="nav-list">
+                    <button class="nav-btn active" onclick="switchTab('dashboard', this)">Visión General</button>
+                    <button class="nav-btn" onclick="switchTab('catalogo', this)">Catálogo</button>
+                    <button class="nav-btn" onclick="switchTab('usuarios', this)">Usuarios</button>
+                    <button class="nav-btn" onclick="switchTab('prestamos', this)">Préstamos Activos</button>
+                    <button class="nav-btn" onclick="switchTab('registrar-prestamo', this)">Registrar Préstamo</button>
+                    <button class="nav-btn" onclick="switchTab('registrar-devolucion', this)">Registrar Devolución</button>
+                    <button class="nav-btn" onclick="switchTab('reportes', this)">Reportes & Analytics</button>
+                    
+                    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--whisper);">
+                        <a href="https://biblioteca.ucsm.edu.pe/" target="_blank" style="display: block; font-size: 0.75rem; color: var(--ucsm-accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; font-weight: 800; padding-left: 1.5rem; text-decoration: none;">Biblioteca Virtual ↗</a>
+                        <a href="http://catalogo.ucsm.edu.pe/" target="_blank" class="nav-btn" style="display:block; text-decoration:none;">Catálogo Físico</a>
+                        <a href="http://vufind.ucsm.edu.pe/vufind/" target="_blank" class="nav-btn" style="display:block; text-decoration:none;">Ebooks VuFind</a>
+                        <a href="http://repositorio.ucsm.edu.pe/" target="_blank" class="nav-btn" style="display:block; text-decoration:none;">Repositorio Tesis</a>
+                        <a href="https://ezproxy.ucsm.edu.pe/" target="_blank" class="nav-btn" style="display:block; text-decoration:none;">Base de Datos</a>
+                    </div>
+                </nav>
+        </aside>
+
+        <section class="content-panel">
+            <!-- DASHBOARD -->
+            <div id="view-dashboard" class="view-section active">
+                <div class="metrics-bento">
+                    <div class="metric-card metric-bento-card-1"><div class="metric-value" id="stat-mat">0</div><div class="metric-label">Total de Libros</div></div>
+                    <div class="metric-card metric-bento-card-2"><div class="metric-value" id="stat-usu">0</div><div class="metric-label">Estudiantes con préstamos de libros</div></div>
+                    <div class="metric-card metric-bento-card-3"><div class="metric-value" id="stat-pre">0</div><div class="metric-label">En Préstamo</div></div>
+                    <div class="metric-card metric-bento-card-4"><div class="metric-value" id="stat-disp">0%</div><div class="metric-label">Índice de Disponibilidad</div></div>
+                </div>
+                <div class="section-header">
+                    <h2 class="section-title">Adquisiciones Recientes</h2>
+                    <button class="primary-btn" onclick="openModal('modal-material')">Agregar Libro</button>
+                </div>
+                <div class="data-list" id="dashboard-recent"></div>
+            </div>
+
+            <!-- CATALOGO -->
+            <div id="view-catalogo" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Catálogo Indexado</h2>
+                    <div style="display:flex; gap:1rem;">
+                        <input type="text" class="form-input" id="search-mat" placeholder="Buscar material..." onkeyup="filterList('list-materiales', this.value)" style="width:250px;">
+                        <button class="primary-btn" onclick="openModal('modal-material')">Agregar Libro</button>
+                    </div>
+                </div>
+                <div class="data-list" id="list-materiales">Cargando...</div>
+            </div>
+
+            <!-- USUARIOS -->
+            <div id="view-usuarios" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Lectores Activos</h2>
+                    <div style="display:flex; gap:1rem;">
+                        <input type="text" class="form-input" id="search-usu" placeholder="Buscar lector..." onkeyup="filterList('list-usuarios', this.value)" style="width:250px;">
+                        <button class="primary-btn" onclick="openModal('modal-usuario')">Registrar Usuario</button>
+                    </div>
+                </div>
+                <div class="data-list" id="list-usuarios">Cargando...</div>
+            </div>
+
+            <!-- PRESTAMOS -->
+            <div id="view-prestamos" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Préstamos Activos</h2>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="text" class="form-input" id="search-pre" placeholder="Buscar préstamo..." onkeyup="filterList('list-prestamos', this.value)" style="width:250px;">
+                    </div>
+                </div>
+                <div class="data-list" id="list-prestamos">Cargando...</div>
+            </div>
+
+            <!-- REGISTRAR PRESTAMO -->
+            <div id="view-registrar-prestamo" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Registrar Nuevo Préstamo</h2>
+                </div>
+                <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); max-width: 600px;">
+                    <form id="form-registrar-prestamo" onsubmit="submitNuevoPrestamo(event)">
+                        <!-- PASO 1: LIBRO -->
+                        <div class="form-group" style="position: relative;">
+                            <label class="form-label">1. Código del Libro</label>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <input type="text" name="codigo_material" id="reg-prestamo-codigo" class="form-input" placeholder="Escanea o escribe el código..." oninput="buscarSugerenciasLibros(this.value)" autocomplete="off" autofocus required style="flex-grow: 1;">
+                                <button type="button" class="secondary-btn" style="padding: 0 1rem; display: flex; align-items: center; justify-content: center;" onclick="iniciarEscaneo('reg-prestamo-codigo')" title="Escanear con Cámara">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 12h8"></path></svg>
+                                </button>
+                            </div>
+                            <div id="sugerencias-libros" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border); border-top: none; z-index: 10; max-height: 150px; overflow-y: auto; display: none;"></div>
+                        </div>
+
+                        <!-- PASO 2: DNI -->
+                        <div class="form-group">
+                            <label class="form-label">2. DNI del Estudiante</label>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <input type="text" name="dni" id="reg-prestamo-dni" class="form-input" placeholder="Escanea o escribe el DNI..." oninput="debounceBuscarReniec(this.value)" required style="flex-grow: 1;">
+                                <button type="button" class="secondary-btn" style="padding: 0 1rem; display: flex; align-items: center; justify-content: center;" onclick="iniciarEscaneo('reg-prestamo-dni')" title="Escanear con Cámara">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 12h8"></path></svg>
+                                </button>
+                            </div>
+                            <div id="reg-prestamo-nombre" style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--ucsm-blue); font-weight: 600;"></div>
+                        </div>
+
+                        <!-- PASO 3: WHATSAPP -->
+                        <div class="form-group">
+                            <label class="form-label">3. Número de WhatsApp</label>
+                            <input type="text" name="telefono" class="form-input" placeholder="Para notificaciones y alertas..." required>
+                            <p style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">Se enviará una confirmación inmediata y recordatorios al acercarse el vencimiento.</p>
+                        </div>
+
+                        <!-- PASO 4: FECHAS -->
+                        <div class="form-group">
+                            <label class="form-label">4. Fecha de Devolución</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <label style="font-size: 0.75rem; color: var(--muted);">Desde (hoy)</label>
+                                    <input type="date" name="fecha_prestamo" id="reg-fecha-inicio" class="form-input" readonly>
+                                </div>
+                                <div>
+                                    <label style="font-size: 0.75rem; color: var(--muted);">Hasta (máx. 4 días)</label>
+                                    <input type="date" name="fecha_devolucion" id="reg-fecha-fin" class="form-input" required>
+                                </div>
+                            </div>
+                            <p id="dias-calculados" style="font-size: 0.75rem; color: var(--ucsm-accent); margin-top: 4px; font-weight: 600;"></p>
+                        </div>
+
+                        <div class="form-actions" style="margin-top: 2rem;">
+                            <button type="submit" class="primary-btn" style="width: 100%; justify-content: center;">Confirmar Préstamo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- REGISTRAR DEVOLUCION -->
+            <div id="view-registrar-devolucion" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Registrar Devolución</h2>
+                </div>
+                <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); max-width: 600px;">
+                    <form id="form-registrar-devolucion" onsubmit="submitNuevaDevolucion(event)">
+                        <div class="form-group">
+                            <label class="form-label">Código del Libro</label>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <input type="text" name="codigo_material" id="reg-devolucion-codigo" class="form-input" placeholder="Escanea el código del libro a devolver..." onchange="verificarInfoPrestamo(this.value)" autocomplete="off" autofocus required style="flex-grow: 1;">
+                                <button type="button" class="secondary-btn" style="padding: 0 1rem; display: flex; align-items: center; justify-content: center;" onclick="iniciarEscaneo('reg-devolucion-codigo')" title="Escanear con Cámara">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 12h8"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="reg-devolucion-info" style="margin: 1rem 0; padding: 1rem; background: var(--whisper); border-radius: 6px; display: none;">
+                            <p style="margin:0; font-size: 0.85rem; color: var(--muted);">Asignado a:</p>
+                            <p id="reg-devolucion-nombre" style="margin: 4px 0 0 0; font-weight: 600; color: var(--ucsm-blue);"></p>
+                            <p id="reg-devolucion-dni" style="margin: 0; font-size: 0.85rem;"></p>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn" style="width: 100%; justify-content: center;">Registrar Devolución</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- REPORTES -->
+            <div id="view-reportes" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Análisis e Inteligencia</h2>
+                </div>
+                <div class="analytics-grid">
+                    <div class="chart-card chart-wide">
+                        <h4>Flujo de Préstamos (Últimas Operaciones)</h4>
+                        <canvas id="chartTendencia" height="80"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Distribución de Catálogo</h4>
+                        <canvas id="chartTipos"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Estado de Préstamos</h4>
+                        <canvas id="chartEstados"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODALES -->
+    <div class="modal-overlay" id="modal-material">
+        <div class="modal-content">
+            <h3 class="modal-title">Agregar Nuevo Libro</h3>
+            <form id="form-material" onsubmit="submitMaterial(event)">
+                <div class="form-group">
+                    <label class="form-label">Tipo de Material</label>
+                    <select class="form-select" name="tipo" id="mat-tipo" onchange="updateFormFields()">
+                        <option value="Libro">Libro</option>
+                        <option value="Revista">Revista</option>
+                        <option value="Tesis">Tesis</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="form-label">Código Único</label><input type="text" name="codigo" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Título</label><input type="text" name="titulo" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Cantidad a ingresar</label><input type="number" name="cantidad" value="1" class="form-input" required></div>
+                
+                <div id="fields-libro">
+                    <div class="form-group"><label class="form-label">Autor</label><input type="text" name="autor" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Páginas</label><input type="number" name="paginas" class="form-input"></div>
+                </div>
+                <div id="fields-revista" style="display:none;">
+                    <div class="form-group"><label class="form-label">Nro. Edición</label><input type="number" name="edicion" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Mes</label><input type="text" name="mes" class="form-input"></div>
+                </div>
+                <div id="fields-tesis" style="display:none;">
+                    <div class="form-group"><label class="form-label">Autor (Tesista)</label><input type="text" name="tesista" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Carrera</label><input type="text" name="carrera" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Año</label><input type="number" name="anio" class="form-input"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="secondary-btn" onclick="closeModal('modal-material')">Cancelar</button>
+                    <button type="submit" class="primary-btn">Guardar Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-usuario">
+        <div class="modal-content">
+            <h3 class="modal-title">Registrar Lector</h3>
+            <form id="form-usuario" onsubmit="submitUsuario(event)">
+                <div class="form-group"><label class="form-label">DNI</label><input type="text" name="dni" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Cód. Estudiante</label><input type="text" name="codigo" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Nombres</label><input type="text" name="nombres" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Apellidos</label><input type="text" name="apellidos" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Correo UCSM</label><input type="email" name="correo" class="form-input" required></div>
+                <div class="form-actions">
+                    <button type="button" class="secondary-btn" onclick="closeModal('modal-usuario')">Cancelar</button>
+                    <button type="submit" class="primary-btn">Registrar Usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCANNER POPUP -->
+    <div id="modal-scanner" style="position: fixed; bottom: 2rem; right: 2rem; background: white; padding: 1.5rem; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); z-index: 9999; width: 350px; display: none; flex-direction: column;">
+        <div id="scanner-overlay" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(39, 174, 96, 0.95); z-index: 10; border-radius: 16px; flex-direction:column; justify-content:center; align-items:center; color:white; backdrop-filter: blur(4px);">
+            <div style="font-size: 4rem; margin-bottom:0.5rem; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">✅</div>
+            <h2 style="margin:0; font-weight:bold; letter-spacing:2px; font-size:1.5rem;">VERIFICADO</h2>
+        </div>
+        <button type="button" onclick="detenerEscaneo()" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; font-size: 2rem; cursor: pointer; color: var(--muted); line-height: 1; z-index: 5;">&times;</button>
+        <h3 class="modal-title" style="margin-bottom: 0.5rem; font-size: 1.2rem;">Cámara Activada</h3>
+        <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem;">Centra el código de barras o QR en la vista de la cámara inferior.</p>
+        <div id="reader" style="width:100%; border-radius: 8px; overflow: hidden; background: black; min-height: 200px; border: 2px solid var(--ucsm-blue);"></div>
+        <button class="secondary-btn" id="btn-switch-camera" style="margin-top:1rem; width:100%; display:none; background: var(--surface);">🔄 Cambiar Cámara</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
+    <script>
+        // Init Particles in Background
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 60, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#27ae60" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.8, "random": false },
+                "size": { "value": 4, "random": true },
+                "line_linked": {
+                    "enable": true,
+                    "distance": 150,
+                    "color": "#27ae60",
+                    "opacity": 0.6,
+                    "width": 1.5
+                },
+                "move": {
+                    "enable": true,
+                    "speed": 1.5,
+                    "direction": "none",
+                    "random": false,
+                    "straight": false,
+                    "out_mode": "out",
+                    "bounce": false,
+                }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": {
+                    "onhover": { "enable": false },
+                    "onclick": { "enable": false },
+                    "resize": true
+                }
+            },
+            "retina_detect": true
+        });
+
+        // --- Logica de Escaneo de Camara ---
+        let html5Qrcode = null;
+        let targetInputId = null;
+        let camerasList = [];
+        let currentCameraIndex = 0;
+
+        // Todos los formatos de barcode que soporta html5-qrcode
+        const TODOS_LOS_FORMATOS = [
+            0,  // QR_CODE
+            2,  // CODABAR
+            3,  // CODE_39
+            4,  // CODE_93
+            5,  // CODE_128     ← código 1D del DNI
+            8,  // ITF
+            9,  // EAN_13       ← ISBN de libros
+            10, // EAN_8
+            11, // PDF_417      ← código 2D del DNI (reverso)
+            14, // UPC_A
+            15, // UPC_E
+        ];
+
+        async function iniciarEscaneo(inputId) {
+            if (document.getElementById('modal-scanner').style.display === 'flex') {
+                detenerEscaneo();
+                return;
+            }
+
+            targetInputId = inputId;
+            document.getElementById('modal-scanner').style.display = 'flex';
+            history.pushState({ modal: 'scanner' }, null, '#scanner');
+
+            // Esperar a que el navegador renderice el modal antes de crear el escáner
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+            try {
+                if (typeof Html5Qrcode === 'undefined') {
+                    throw new Error("La librería del escáner no pudo cargar. Revisa tu conexión a internet.");
+                }
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Cámara bloqueada. Chrome exige localhost o HTTPS.");
+                }
+
+                // IMPORTANTE: formatsToSupport va en el CONSTRUCTOR, no en start()
+                html5Qrcode = new Html5Qrcode("reader", {
+                    formatsToSupport: TODOS_LOS_FORMATOS,
+                    verbose: false
+                });
+
+                const cameras = await Html5Qrcode.getCameras();
+                if (!cameras || cameras.length === 0) {
+                    throw new Error("No se encontraron cámaras en el dispositivo.");
+                }
+
+                camerasList = cameras;
+
+                const switchBtn = document.getElementById('btn-switch-camera');
+                if (cameras.length > 1) {
+                    switchBtn.style.display = 'block';
+                    switchBtn.onclick = () => {
+                        currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
+                        html5Qrcode.stop().then(() => {
+                            iniciarStream(camerasList[currentCameraIndex].id);
+                        });
+                    };
+                } else {
+                    switchBtn.style.display = 'none';
+                }
+
+                iniciarStream({ facingMode: "environment" });
+
+            } catch (err) {
+                alert("⚠️ " + err);
+                detenerEscaneo();
+            }
+        }
+
+        function iniciarStream(cameraIdOrConfig, retryCount = 0) {
+            const isDniScan = targetInputId && targetInputId.includes('dni');
+            const streamOptions = {
+                fps: 15,
+                qrbox: function(viewfinderWidth, viewfinderHeight) {
+                    let w = Math.min(viewfinderWidth * 0.9, 400);
+                    return { width: w, height: isDniScan ? w * 0.6 : w * 0.35 };
+                },
+                experimentalFeatures: {
+                    useBarCodeDetectorIfSupported: true
+                }
+            };
+
+            html5Qrcode.start(cameraIdOrConfig, streamOptions, onScanSuccess, onScanFailure)
+            .catch(err => {
+                if (typeof cameraIdOrConfig === 'object' && camerasList.length > 0) {
+                    iniciarStream(camerasList[0].id);
+                } else if (retryCount < 3) {
+                    setTimeout(() => iniciarStream(cameraIdOrConfig, retryCount + 1), 500);
+                } else {
+                    console.error("Scanner error:", err);
+                    alert("Error al encender cámara: " + err);
+                    detenerEscaneo();
+                }
+            });
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // Pausar el escáner para congelar la imagen
+            if (html5Qrcode) {
+                try { html5Qrcode.pause(true); } catch(e){}
+            }
+
+            // Mostrar el efecto visual VERDE "Verificado"
+            const overlay = document.getElementById('scanner-overlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+            }
+
+            if (targetInputId.includes('dni')) {
+                // Para DNI: siempre extraer exactamente 8 dígitos consecutivos
+                // Funciona con código 1D (solo el número) y PDF417 (datos completos del DNI)
+                let textStr = decodedText.trim();
+                let dniMatch = textStr.match(/\b\d{8}\b/) || textStr.match(/\d{8}/);
+                if (dniMatch) {
+                    decodedText = dniMatch[0];
+                }
+            }
+
+            document.getElementById(targetInputId).value = decodedText;
+            
+            // Disparar eventos oninput/onchange para que el sistema reaccione (ej. llamar a API de RENIEC)
+            const event = new Event('input', { bubbles: true });
+            document.getElementById(targetInputId).dispatchEvent(event);
+            const changeEvent = new Event('change', { bubbles: true });
+            document.getElementById(targetInputId).dispatchEvent(changeEvent);
+
+            setTimeout(() => {
+                if (overlay) overlay.style.display = 'none';
+                detenerEscaneo();
+            }, 800);
+        }
+
+        function onScanFailure(error) {
+            // ignorar errores continuos mientras la camara busca
+        }
+
+        function detenerEscaneo() {
+            const instance = html5Qrcode;
+            html5Qrcode = null;
+
+            if (instance) {
+                try {
+                    instance.stop().then(() => {
+                        try { instance.clear(); } catch(e) {}
+                    }).catch(e => {
+                        try { instance.clear(); } catch(e2) {}
+                    });
+                } catch(error) {
+                    try { instance.clear(); } catch(e) {}
+                }
+            }
+
+            document.getElementById('modal-scanner').style.display = 'none';
+
+            if (window.location.hash === '#scanner') {
+                history.back();
+            }
+        }
+
+        window.addEventListener('popstate', function(event) {
+            if (document.getElementById('modal-scanner').style.display === 'flex') {
+                const instance = html5Qrcode;
+                html5Qrcode = null;
+                if (instance) {
+                    try { instance.stop().then(() => { try { instance.clear(); } catch(e){} }).catch(e => {}); } catch(e) {}
+                }
+                document.getElementById('modal-scanner').style.display = 'none';
+            }
+        });
+
+        let materialesData = [];
+        let usuariosData = [];
+
+        async function loadData() {
+            try {
+                let [mats, usus, pres] = await Promise.all([
+                    fetch('/api/materiales').then(r => r.json()),
+                    fetch('/api/usuarios').then(r => r.json()),
+                    fetch('/api/prestamos').then(r => r.json())
+                ]);
+                materialesData = mats;
+                usuariosData = usus;
+
+                let prestamosEnCursoArr = pres.filter(p => p.estado !== 'Devuelto');
+                let prestamosEnCurso = prestamosEnCursoArr.length;
+                let estudiantesConPrestamos = new Set(prestamosEnCursoArr.map(p => p.dni)).size;
+
+                renderMateriales(mats);
+                renderUsuarios(usus);
+                renderPrestamos(pres);
+                updateDashboard(mats, usus, prestamosEnCurso, estudiantesConPrestamos);
+                renderAdquisicionesRecientes(mats);
+                renderAnalytics(mats, usus, pres);
+                inicializarCalendarioPrestamo();
+            } catch (err) {
+                console.error('Error fetching data:', err);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadData();
+        });
+
+        // UI Navigation
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + tabId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            loadData();
+        }
+
+        // Modals
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        
+        function updateFormFields() {
+            const tipo = document.getElementById('mat-tipo').value;
+            document.getElementById('fields-libro').style.display = tipo === 'Libro' ? 'block' : 'none';
+            document.getElementById('fields-revista').style.display = tipo === 'Revista' ? 'block' : 'none';
+            document.getElementById('fields-tesis').style.display = tipo === 'Tesis' ? 'block' : 'none';
+        }
+
+        // API Fetching
+        async function renderMateriales(mats) {
+            let html = '';
+            mats.forEach(m => {
+                html += `<article class="data-item">
+                    <div class="item-mono">${m.id}</div>
+                    <div><div class="item-title">${m.titulo}</div><div class="item-sub">${m.tipo} - ${m.autor}</div></div>
+                    <div class="item-mono" style="color:var(--ink)">Disp: ${m.disp}/${m.total}</div>
+                    <div style="display:flex; gap:1rem; align-items:center;">
+                        <div class="status-badge" style="${m.disp>0?'':'background: rgba(231,76,60,0.1); color: var(--danger)'}">${m.disp>0?'DISPONIBLE':'AGOTADO'}</div>
+                        <button onclick="deleteItem('/api/materiales', 'codigo', '${m.id}')" style="background:transparent; border:none; cursor:pointer; color:var(--danger); font-size:1.2rem;">×</button>
+                    </div>
+                </article>`;
+            });
+            document.getElementById('list-materiales').innerHTML = html || 'No hay materiales indexados.';
+        }
+
+        async function renderUsuarios(usus) {
+            let html = '';
+            usus.forEach(u => {
+                html += `<article class="data-item">
+                    <div class="item-mono">${u.dni}</div>
+                    <div><div class="item-title">${u.nombre}</div><div class="item-sub">${u.email} | Cód: ${u.codigo}</div></div>
+                    <button onclick="deleteItem('/api/usuarios', 'dni', '${u.dni}')" style="background:transparent; border:none; cursor:pointer; color:var(--danger); font-size:1.2rem;">×</button>
+                </article>`;
+            });
+            document.getElementById('list-usuarios').innerHTML = html || 'No hay lectores registrados.';
+        }
+
+        async function renderPrestamos(pres) {
+            let html = '';
+            pres.forEach(p => {
+                html += `<article class="data-item">
+                    <div class="item-mono">${p.dni}</div>
+                    <div><div class="item-title">Mat: ${p.codigo_mat}</div><div class="item-sub">Préstamo: ${p.fecha}</div></div>
+                    <div class="status-badge" style="${p.estado==='Devuelto'?'':'background: rgba(2, 107, 184, 0.1); color: var(--ucsm-blue)'}">${p.estado.toUpperCase()}</div>
+                </article>`;
+            });
+            document.getElementById('list-prestamos').innerHTML = html || 'No hay préstamos registrados.';
+        }
+
+        function updateDashboard(mats, usus, prestamosEnCurso = 0, estudiantesConPrestamos = 0) {
+            document.getElementById('stat-mat').innerText = mats.length;
+            document.getElementById('stat-usu').innerText = estudiantesConPrestamos;
+            document.getElementById('stat-pre').innerText = prestamosEnCurso;
+            
+            let indice = 100;
+            if (mats.length > 0) {
+                indice = ((mats.length - prestamosEnCurso) / mats.length) * 100;
+            }
+            // Formatear a 1 decimal si no es entero (ej. 98.5%)
+            document.getElementById('stat-disp').innerText = (indice % 1 === 0 ? indice : indice.toFixed(1)) + '%';
+        }
+
+        // --- INICIO ANALYTICS FUTURISTA ---
+        let chartsInstance = {};
+        function renderAnalytics(mats, usus, pres) {
+            // Destruir gráficos anteriores si existen (para cuando se recarguen los datos)
+            Object.values(chartsInstance).forEach(c => c.destroy());
+
+            Chart.defaults.color = '#71717A'; // var(--muted)
+            Chart.defaults.font.family = "'Outfit', sans-serif";
+
+            // 1. Gráfico de Tendencia (Línea Neón)
+            const ctxTendencia = document.getElementById('chartTendencia').getContext('2d');
+            
+            // Agrupar préstamos por fecha
+            let fechas = {};
+            pres.forEach(p => {
+                let f = p.fecha.split(' ')[0]; // Tomar solo la fecha, ignorar hora
+                fechas[f] = (fechas[f] || 0) + 1;
+            });
+            // Ordenar fechas
+            let sortedFechas = Object.keys(fechas).sort();
+            let dataFechas = sortedFechas.map(f => fechas[f]);
+
+            // Si no hay datos, mostrar algo por defecto
+            if(sortedFechas.length === 0) { sortedFechas = ['Hoy']; dataFechas = [0]; }
+
+            chartsInstance.tendencia = new Chart(ctxTendencia, {
+                type: 'line',
+                data: {
+                    labels: sortedFechas,
+                    datasets: [{
+                        label: 'Préstamos Realizados',
+                        data: dataFechas,
+                        borderColor: '#27ae60', // --ucsm-accent
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: '#27ae60',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.4 // Curva suave futurista
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(226, 232, 240, 0.3)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Gráfico de Catálogo (Doughnut)
+            const ctxTipos = document.getElementById('chartTipos').getContext('2d');
+            let tipos = { 'Libro': 0, 'Revista': 0, 'Tesis': 0 };
+            mats.forEach(m => {
+                if (m.tipo) { tipos[m.tipo] = (tipos[m.tipo] || 0) + 1; }
+            });
+
+            chartsInstance.tipos = new Chart(ctxTipos, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(tipos),
+                    datasets: [{
+                        data: Object.values(tipos),
+                        backgroundColor: ['#18181B', '#27ae60', '#026bb8'], // ink, accent, blue
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '75%', // Anillo muy delgado futurista
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, pointStyle: 'circle' } }
+                    }
+                }
+            });
+
+            // 3. Gráfico de Estados de Préstamo (Doughnut)
+            const ctxEstados = document.getElementById('chartEstados').getContext('2d');
+            let devueltos = pres.filter(p => p.estado === 'Devuelto').length;
+            let enCurso = pres.length - devueltos;
+
+            chartsInstance.estados = new Chart(ctxEstados, {
+                type: 'doughnut',
+                data: {
+                    labels: ['En Curso', 'Devueltos'],
+                    datasets: [{
+                        data: [enCurso, devueltos],
+                        backgroundColor: ['#e74c3c', '#27ae60'], // danger, accent
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, pointStyle: 'circle' } }
+                    }
+                }
+            });
+        }
+        // --- FIN ANALYTICS ---
+
+        // Form Submissions
+        async function submitForm(e, endpoint, modalId, prevent=true) {
+            if (prevent) e.preventDefault();
+            const formData = new URLSearchParams(new FormData(e.target));
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData.toString()
+                });
+                const result = await res.text();
+                if(res.ok) {
+                    closeModal(modalId);
+                    e.target.reset();
+                    clearErrors(e.target);
+                    loadData();
+                    alert("✅ Éxito: " + result);
+                } else {
+                    alert("❌ Error: " + result);
+                }
+            } catch(err) {
+                alert("Error de conexión al servidor C++");
+            }
+        }
+
+        // fetchInitialData consolidada en loadData() arriba
+
+        function clearErrors(form) {
+            form.querySelectorAll('.field-error').forEach(e => e.remove());
+            form.querySelectorAll('.form-input').forEach(e => e.style.borderColor = 'var(--border)');
+        }
+
+        function showError(input, msg) {
+            input.style.borderColor = 'var(--danger)';
+            let err = document.createElement('div');
+            err.className = 'field-error';
+            err.style.color = 'var(--danger)';
+            err.style.fontSize = '0.8rem';
+            err.style.marginTop = '0.4rem';
+            err.style.display = 'flex';
+            err.style.gap = '0.5rem';
+            err.innerHTML = '<span>⚠️</span> <span>' + msg + '</span>';
+            input.parentNode.appendChild(err);
+        }
+
+        function submitMaterial(e) {
+            e.preventDefault();
+            clearErrors(e.target);
+            let form = e.target;
+            let isValid = true;
+            
+            let titulo = form.querySelector('[name="titulo"]');
+            if (/^\d+$/.test(titulo.value.trim())) {
+                showError(titulo, "El título no puede contener solo números. Recomendación: Ingrese el título completo de la obra en letras.");
+                isValid = false;
+            }
+
+            let codigo = form.querySelector('[name="codigo"]');
+            if (!/^[A-Za-z0-9-]+$/.test(codigo.value.trim())) {
+                showError(codigo, "El código solo debe contener letras, números o guiones. Ejemplo: L-1024.");
+                isValid = false;
+            }
+
+            let tipo = form.querySelector('[name="tipo"]').value;
+            if (tipo === 'Libro') {
+                let autor = form.querySelector('[name="autor"]');
+                if (/\d/.test(autor.value)) {
+                    showError(autor, "El nombre del autor no puede contener números.");
+                    isValid = false;
+                }
+            } else if (tipo === 'Tesis') {
+                let tesista = form.querySelector('[name="tesista"]');
+                if (/\d/.test(tesista.value)) {
+                    showError(tesista, "El nombre del tesista no puede contener números.");
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) return;
+            
+            // Warnings
+            let textVals = [titulo.value];
+            if (tipo==='Libro') textVals.push(form.querySelector('[name="autor"]').value);
+            for(let v of textVals) {
+                if (v && v.length < 3) {
+                    if (!confirm(`El texto "${v}" parece inusualmente corto o raro. ¿Está seguro que desea guardarlo así?`)) return;
+                }
+            }
+
+            submitForm(e, '/api/materiales', 'modal-material', false);
+        }
+
+        function submitUsuario(e) { submitForm(e, '/api/usuarios', 'modal-usuario'); }
+
+        function renderAdquisicionesRecientes(mats) {
+            const recientes = mats.slice(-8).reverse();
+            let html = '';
+            recientes.forEach(m => {
+                html += `<article class="data-item">
+                    <div class="item-mono">${m.id}</div>
+                    <div><div class="item-title">${m.titulo}</div><div class="item-sub">${m.tipo} - ${m.autor}</div></div>
+                    <div class="item-mono" style="color:var(--ink)">×${m.total}</div>
+                    <div class="status-badge">NUEVO</div>
+                </article>`;
+            });
+            document.getElementById('dashboard-recent').innerHTML = html || 'No hay materiales.';
+        }
+
+        function inicializarCalendarioPrestamo() {
+            const hoy = new Date();
+            const yyyy = hoy.getFullYear();
+            const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dd = String(hoy.getDate()).padStart(2, '0');
+            const hoyStr = `${yyyy}-${mm}-${dd}`;
+
+            const inicio = document.getElementById('reg-fecha-inicio');
+            const fin = document.getElementById('reg-fecha-fin');
+            if (!inicio || !fin) return;
+
+            inicio.value = hoyStr;
+
+            const minDev = new Date(hoy);
+            minDev.setDate(minDev.getDate() + 1);
+            const maxDev = new Date(hoy);
+            maxDev.setDate(maxDev.getDate() + 4);
+
+            fin.min = minDev.toISOString().split('T')[0];
+            fin.max = maxDev.toISOString().split('T')[0];
+            fin.value = new Date(hoy.getTime() + 2*86400000).toISOString().split('T')[0];
+
+            fin.addEventListener('change', () => {
+                const fInicio = new Date(inicio.value);
+                const fFin = new Date(fin.value);
+                const dias = Math.round((fFin - fInicio) / 86400000);
+                document.getElementById('dias-calculados').textContent = dias > 0 ? `Plazo: ${dias} día${dias>1?'s':''}` : '';
+            });
+            fin.dispatchEvent(new Event('change'));
+        }
+
+        async function submitNuevoPrestamo(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const fechaInicio = formData.get('fecha_prestamo');
+            const fechaFin = formData.get('fecha_devolucion');
+            if (fechaInicio && fechaFin) {
+                const dias = Math.round((new Date(fechaFin) - new Date(fechaInicio)) / 86400000);
+                formData.set('dias', dias);
+            }
+
+            const data = new URLSearchParams(formData);
+            try {
+                let r = await fetch('/api/prestamos', { method: 'POST', body: data });
+                let txt = await r.text();
+                alert(txt);
+                if(r.ok) {
+                    form.reset();
+                    document.getElementById('reg-prestamo-nombre').innerText = '';
+                    document.getElementById('dias-calculados').textContent = '';
+                    inicializarCalendarioPrestamo();
+                    loadData();
+                }
+            } catch(err) { alert(err); }
+        }
+
+        async function submitNuevaDevolucion(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = new URLSearchParams(new FormData(form));
+            try {
+                let r = await fetch('/api/devoluciones', { method: 'POST', body: data });
+                let txt = await r.text();
+                alert(txt);
+                if(r.ok) {
+                    form.reset();
+                    document.getElementById('reg-devolucion-info').style.display = 'none';
+                    loadData();
+                }
+            } catch(err) { alert(err); }
+        }
+
+        // --- Logica de Sugerencias (Typeahead) ---
+        function buscarSugerenciasLibros(val) {
+            const container = document.getElementById('sugerencias-libros');
+            if(!val) { container.style.display = 'none'; return; }
+            val = val.toLowerCase();
+            
+            let matches = materialesData.filter(m => m.id.toLowerCase().includes(val) || m.titulo.toLowerCase().includes(val)).slice(0, 5);
+            if(matches.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            container.innerHTML = '';
+            matches.forEach(m => {
+                let div = document.createElement('div');
+                div.style.cssText = 'padding: 8px 12px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.85rem;';
+                div.innerHTML = `<strong>${m.id}</strong> - ${m.titulo}`;
+                div.onclick = () => {
+                    document.getElementById('reg-prestamo-codigo').value = m.id;
+                    container.style.display = 'none';
+                };
+                container.appendChild(div);
+            });
+            container.style.display = 'block';
+        }
+
+        // --- Logica RENIEC API ---
+        let reniecTimer = null;
+        function debounceBuscarReniec(dni) {
+            clearTimeout(reniecTimer);
+            if (!dni || dni.length < 8) {
+                document.getElementById('reg-prestamo-nombre').innerText = '';
+                return;
+            }
+            reniecTimer = setTimeout(() => buscarReniec(dni), 300);
+        }
+
+        async function buscarReniec(dni) {
+            const container = document.getElementById('reg-prestamo-nombre');
+            if(!dni || dni.length < 8) { container.innerText = ''; return; }
+            
+            container.innerText = "Consultando RENIEC...";
+            
+            // Primero, buscar en la BD local de usuarios registrados
+            const usuLocal = usuariosData.find(u => u.dni === dni);
+            if(usuLocal) {
+                container.innerHTML = `✅ Encontrado en BD Local: <strong>${usuLocal.nombre}</strong> (Sanciones: ${usuLocal.semanasPenalidad || 0} semanas)`;
+                if(usuLocal.telefono) {
+                    document.querySelector('#form-registrar-prestamo input[name="telefono"]').value = usuLocal.telefono;
+                }
+                return;
+            }
+
+            try {
+                // Proxy RENIEC via backend C++ (basado en github.com/giansalex/peru-consult-api)
+                let r = await fetch(`/api/reniec?dni=${dni}`);
+                if(r.ok) {
+                    let data = await r.json();
+                    if(data.nombre) {
+                        container.innerHTML = `✅ RENIEC: <strong>${data.nombre}</strong>`;
+                    } else if(data.nombres) {
+                        container.innerHTML = `✅ RENIEC: <strong>${data.nombres} ${data.apellidoPaterno || ''} ${data.apellidoMaterno || ''}</strong>`;
+                    } else {
+                        container.innerHTML = `⚠️ DNI no encontrado en RENIEC.`;
+                    }
+                } else {
+                    container.innerHTML = `⚠️ DNI no encontrado en RENIEC. Regístralo en la pestaña Usuarios.`;
+                }
+            } catch(e) {
+                container.innerHTML = `⚠️ Error conectando con API RENIEC. Regístralo manualmente en la pestaña Usuarios.`;
+            }
+        }
+
+        // --- Logica Info Devolucion ---
+        async function verificarInfoPrestamo(codigo) {
+            const container = document.getElementById('reg-devolucion-info');
+            if(!codigo) { container.style.display = 'none'; return; }
+            
+            try {
+                let r = await fetch(`/api/prestamo_info?codigo_material=${codigo}`);
+                if(r.ok) {
+                    let data = await r.json();
+                    document.getElementById('reg-devolucion-nombre').innerText = data.nombre;
+                    document.getElementById('reg-devolucion-dni').innerText = "DNI: " + data.dni;
+                    container.style.display = 'block';
+                } else {
+                    container.style.display = 'none';
+                }
+            } catch(e) { container.style.display = 'none'; }
+        }
+
+        async function deleteItem(endpoint, paramName, paramValue) {
+            if (!confirm('¿Estás seguro de eliminar este registro?')) return;
+            try {
+                const res = await fetch(`${endpoint}?${paramName}=${encodeURIComponent(paramValue)}`, { method: 'DELETE' });
+                const result = await res.text();
+                if(res.ok) {
+                    loadData();
+                } else {
+                    alert("❌ Error: " + result);
+                }
+            } catch(err) {
+                alert("Error de conexión");
+            }
+        }
+
+        function filterList(listId, query) {
+            const list = document.getElementById(listId);
+            const items = list.querySelectorAll('article');
+            const lowerQuery = query.toLowerCase();
+            items.forEach(item => {
+                const text = item.innerText.toLowerCase();
+                item.style.display = text.includes(lowerQuery) ? 'grid' : 'none';
+            });
+        }
+
+        // Initial fetch handled by DOMContentLoaded → loadData()
+    </script>
+</body>
+</html>

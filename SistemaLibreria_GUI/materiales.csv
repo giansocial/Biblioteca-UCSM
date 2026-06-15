@@ -1,0 +1,110 @@
+L|L-101|Estructura de Datos y Algoritmos en C++|3|3|Thomas Cormen|1312
+L|L-102|Introduccion a la Programacion con Python|3|3|John Zelle|560
+L|L-103|Ingenieria de Software|3|3|Ian Sommerville|816
+L|L-104|Sistemas Operativos Modernos|3|3|Andrew Tanenbaum|1136
+L|L-105|Redes de Computadoras|3|3|Andrew Tanenbaum|960
+L|L-106|Base de Datos: Fundamentos|3|3|Abraham Silberschatz|1376
+L|L-107|Inteligencia Artificial Un Enfoque Moderno|3|3|Stuart Russell|1164
+L|L-108|Arquitectura de Computadoras|3|3|David Patterson|856
+L|L-109|Compiladores Principios Tecnicas y Herramientas|3|3|Alfred Aho|1009
+L|L-110|Fundamentos de Programacion|3|3|Luis Joyanes Aguilar|500
+L|L-111|Clean Code|3|2|Robert C Martin|464
+L|L-112|Patrones de Diseno|3|2|Erich Gamma|416
+L|L-113|Desarrollo Web con JavaScript y React|3|2|Marijn Haverbeke|472
+L|L-114|Programacion en Java|3|2|Deitel y Deitel|1056
+L|L-115|Machine Learning con Python|3|3|Sebastian Raschka|507
+L|L-201|Mecanica de Materiales|2|2|Russell Hibbeler|896
+L|L-202|Analisis Estructural|2|2|Aslam Kassimali|912
+L|L-203|Ingenieria de Cimentaciones|2|2|Braja Das|816
+L|L-204|Mecanica de Fluidos|2|2|Yunus Cengel|1024
+L|L-205|Topografia y Geodesia|2|2|Dante Alcantara|680
+L|L-206|Diseno de Concreto Reforzado|2|2|Jack McCormac|752
+L|L-301|Anatomia de Gray|2|2|Henry Gray|1584
+L|L-302|Fisiologia Medica de Guyton|2|2|Arthur Guyton|1168
+L|L-303|Microbiologia Medica de Jawetz|2|2|Ernest Jawetz|832
+L|L-304|Patologia Estructural de Robbins|2|2|Vinay Kumar|1392
+L|L-305|Farmacologia Basica y Clinica|2|1|Bertram Katzung|1264
+L|L-306|Semiologia Medica y Tecnica Exploratoria|2|2|Horacio Argente|1544
+L|L-401|Derecho Penal Peruano Parte General|2|2|Raul Pena Cabrera|700
+L|L-402|Derecho Constitucional Peruano|2|2|Marcial Rubio Correa|580
+L|L-403|Derecho Civil Obligaciones|2|2|Felipe Osterling|896
+L|L-404|Codigo Procesal Civil Comentado|2|2|Alberto Hinostroza|1024
+L|L-405|Introduccion a las Ciencias Juridicas|2|2|Mario Alzamora|432
+L|L-406|Derecho Internacional Publico|2|2|Fabian Novak|648
+L|L-501|Arquitectura Forma Espacio y Orden|2|2|Francis Ching|464
+L|L-502|El Arte de Proyectar en Arquitectura|2|2|Ernst Neufert|672
+L|L-503|Historia Critica de la Arquitectura Moderna|2|2|Kenneth Frampton|528
+L|L-504|Urbanismo Ecologico|2|2|Mohsen Mostafavi|656
+L|L-505|Sistemas Estructurales en Arquitectura|2|2|Heino Engel|352
+L|L-601|Investigacion de Operaciones|2|2|Hamdy Taha|848
+L|L-602|Control Estadistico de Calidad|2|2|Douglas Montgomery|768
+L|L-603|Ingenieria Industrial de Niebel|2|1|Andris Freivalds|614
+L|L-604|Administracion de la Cadena de Suministro|2|2|Sunil Chopra|528
+L|L-605|Diseno de Instalaciones de Manufactura|2|2|Fred Meyers|528
+L|L-701|Psicologia General|2|2|Charles Morris|736
+L|L-702|Psicologia Social|2|2|David Myers|768
+L|L-703|Psicologia del Desarrollo|2|2|Diane Papalia|800
+L|L-704|Psicopatologia Clinica|2|2|James Butcher|640
+L|L-705|Fundamentos de Neuropsicologia|2|2|Bryan Kolb|608
+L|L-801|Contabilidad de Costos|2|2|Charles Horngren|896
+L|L-802|Administracion Estrategica|2|2|Fred David|720
+L|L-803|Principios de Finanzas Corporativas|2|2|Richard Brealey|976
+L|L-804|Marketing|2|2|Philip Kotler|816
+L|L-805|Microeconomia|2|2|Robert Pindyck|768
+L|L-901|Circuitos Electricos|2|2|James Nilsson|816
+L|L-902|Electronica Teoria de Circuitos|2|2|Robert Boylestad|1008
+L|L-903|Diseno en Ingenieria Mecanica de Shigley|2|2|Richard Budynas|1104
+L|L-904|Termodinamica|2|2|Yunus Cengel|1024
+L|L-905|Senales y Sistemas|2|2|Alan Oppenheim|957
+L|L-1001|Enfermeria Medico Quirurgica de Brunner|2|2|Janice Hinkle|2224
+L|L-1002|Fundamentos de Enfermeria de Kozier|2|2|Audrey Berman|1584
+L|L-1003|Williams Obstetricia|2|2|F Gary Cunningham|1388
+L|L-1004|Salud Materno Infantil|2|2|Emily Slone|584
+L|L-1005|Enfermeria Pediatrica de Wong|2|2|Marilyn Hockenberry|1136
+L|L-1101|Quimica Organica|2|2|John McMurry|1376
+L|L-1102|Bioquimica de Lehninger|2|2|David Nelson|1336
+L|L-1103|Farmacologia de Goodman y Gilman|2|2|Laurence Brunton|1808
+L|L-1104|Quimica Analitica Cuantitativa|2|2|Daniel Harris|928
+L|L-1201|Anatomia Dental de Esponda|2|2|Rafael Esponda|342
+L|L-1202|Operatoria Dental de Barrancos|2|2|Julio Barrancos|1200
+L|L-1203|Periodoncia Clinica de Carranza|2|2|Michael Newman|896
+L|L-1204|Ortodoncia Contemporanea|2|2|William Proffit|768
+L|L-1301|Mecanica de Rocas|2|2|Claudio Navarro|560
+L|L-1302|Geologia General|2|2|Hugo Rivera|720
+L|L-1303|Ventilacion de Minas|2|2|Howard Hartman|730
+L|L-1304|Procesamiento de Minerales|2|2|Barry Wills|512
+L|L-1401|Introduccion a la Ingenieria Ambiental|2|2|Gilbert Masters|720
+L|L-1402|Quimica Ambiental|2|2|Colin Baird|622
+L|L-1403|Evaluacion de Impacto Ambiental|2|2|Larry Canter|660
+L|L-1404|Tratamiento de Aguas Residuales|2|2|Metcalf y Eddy|1856
+L|L-1501|Pedagogia del Oprimido|2|2|Paulo Freire|256
+L|L-1502|Didactica General|2|2|Miguel Angel Zabalza|472
+L|L-1503|Psicologia Educativa|2|2|Anita Woolfolk|720
+L|L-1504|Investigacion Educativa|2|2|Roberto Hernandez Sampieri|634
+L|L-1601|Teoria de la Comunicacion Humana|2|2|Paul Watzlawick|280
+L|L-1602|Opiniones y Actitudes|2|2|Bernard Berelson|368
+L|L-1603|Semiotica y Filosofia del Lenguaje|2|2|Umberto Eco|488
+L|L-1604|Periodismo Digital|2|2|Ramon Salaverria|352
+L|L-1701|Botanica General|2|2|Wilhelm Nultsch|484
+L|L-1702|Fisiologia Vegetal|2|2|Lincoln Taiz|782
+L|L-1703|Anatomia y Fisiologia de los Animales Domesticos|2|2|Robert Getty|2302
+L|L-1704|Parasitologia Veterinaria|2|2|Hector Quiroz|876
+L|L-1801|Ciencia de los Alimentos de Badui|2|2|Salvador Badui|736
+L|L-1802|Ingenieria de Alimentos Operaciones Unitarias|2|2|Albert Ibarz|580
+L|L-1803|Biologia Molecular de la Celula|2|1|Bruce Alberts|1464
+L|L-1804|Biotecnologia Alimentaria|2|2|Agustin Lopez Munguia|636
+L|L-1901|Metodologia de la Investigacion|3|3|Roberto Hernandez Sampieri|600
+L|L-1902|Fisica Universitaria|3|2|Sears Zemansky|1200
+L|L-1903|Calculo de una Variable|3|2|James Stewart|850
+L|L-1904|Estadistica para Administracion y Economia|3|2|Anderson Sweeney|1056
+L|L-1905|Etica para Amador|3|3|Fernando Savater|189
+T|T-001|Sistema de deteccion de intrusos basado en IA|1|1|Carlos Mendoza|Ingenieria de Sistemas|2025
+T|T-002|Analisis sismico de edificaciones aporticadas en Arequipa|1|1|Juan Perez|Ingenieria Civil|2024
+T|T-003|Impacto del comercio electronico post pandemia|1|1|Maria Gomez|Ingenieria Comercial|2023
+T|T-004|Prevalencia de caries dental en ninos de Arequipa|1|1|Ana Torres|Odontologia|2025
+T|T-005|Evaluacion del estres academico en universitarios|1|1|Rosa Quispe|Psicologia|2024
+R|R-001|Revista Medica Herediana|3|3|45|Junio
+R|R-002|Anales de la Facultad de Medicina|2|2|38|Mayo
+R|R-003|Revista Peruana de Ingenieria|2|2|12|Abril
+R|R-004|Investigacion y Desarrollo|2|2|22|Marzo
+R|R-005|Revista de Derecho PUCP|2|2|96|Junio
