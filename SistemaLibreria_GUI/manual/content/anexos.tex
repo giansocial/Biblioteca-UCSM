@@ -1,0 +1,161 @@
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
+
+\subsection*{Anexo A: Diagrama de Clases}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    class/.style={draw, rectangle, rounded corners=3pt, minimum width=4cm, minimum height=1.2cm, align=center, font=\small\ttfamily, fill=#1},
+    iface/.style={class=tipcolor!15, dashed},
+    concrete/.style={class=azulmedio!15},
+    abstract/.style={class=warningcolor!15},
+    inherit/.style={->, thick, >=open triangle 60},
+    impl/.style={->, thick, >=open triangle 60, dashed},
+    uses/.style={->, thick, >=stealth, dashed}
+]
+    % Interfaces
+    \node[iface] (im) at (0, 6) {\guillemotleft interface\guillemotright\\IMostrable};
+    \node[iface] (is) at (5, 6) {\guillemotleft interface\guillemotright\\ISerializable};
+    \node[iface] (ip) at (10, 6) {\guillemotleft interface\guillemotright\\IPrestable};
+
+    % Abstract
+    \node[abstract] (mb) at (5, 4) {\guillemotleft abstract\guillemotright\\MaterialBibliografico};
+
+    % Concrete materials
+    \node[concrete] (lib) at (0, 2) {Libro};
+    \node[concrete] (tes) at (5, 2) {Tesis};
+    \node[concrete] (rev) at (10, 2) {Revista};
+
+    % Other classes
+    \node[concrete] (usr) at (0, 0) {Usuario};
+    \node[concrete] (pre) at (5, 0) {Prestamo};
+    \node[concrete] (fec) at (10, 0) {Fecha};
+
+    % Template
+    \node[concrete] (inv) at (0, -2) {Inventario\textless T\textgreater};
+    \node[concrete] (ges) at (5, -2) {GestorArchivos};
+    \node[concrete] (sys) at (10, -2) {SistemaLibreria};
+
+    % Arrows
+    \draw[impl] (mb) -- (im);
+    \draw[impl] (mb) -- (is);
+    \draw[impl] (mb) -- (ip);
+
+    \draw[inherit] (lib) -- (mb);
+    \draw[inherit] (tes) -- (mb);
+    \draw[inherit] (rev) -- (mb);
+
+    \draw[uses] (sys) -- (inv);
+    \draw[uses] (sys) -- (ges);
+    \draw[uses] (pre) -- (fec);
+\end{tikzpicture}
+\caption{Diagrama simplificado de clases del sistema}
+\end{figure}
+
+\subsection*{Anexo B: Jerarqu\'{i}a de Excepciones}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm,
+    exc/.style={draw, rectangle, rounded corners=2pt, minimum width=3.5cm, minimum height=0.7cm, align=center, font=\small\ttfamily, fill=dangercolor!10},
+    base/.style={exc, fill=dangercolor!25},
+    arrow/.style={->, thick}
+]
+    \node[base] (std) at (0,0) {std::exception};
+    \node[base] (es) at (0,-1.2) {ExcepcionSistema};
+    \node[exc] (mnf) at (-5,-2.8) {MaterialNoEncontrado};
+    \node[exc] (ss) at (-1.5,-2.8) {SinStock};
+    \node[exc] (cd) at (1.5,-2.8) {CodigoDuplicado};
+    \node[exc] (ei) at (-5,-4.0) {EntradaInvalida};
+    \node[exc] (unf) at (-1.5,-4.0) {UsuarioNoEncontrado};
+    \node[exc] (lp) at (1.5,-4.0) {LimitePrestamos};
+    \node[exc] (ae) at (5,-2.8) {ArchivoError};
+
+    \draw[arrow] (es) -- (std);
+    \draw[arrow] (mnf) -- (es);
+    \draw[arrow] (ss) -- (es);
+    \draw[arrow] (cd) -- (es);
+    \draw[arrow] (ei) -- (es);
+    \draw[arrow] (unf) -- (es);
+    \draw[arrow] (lp) -- (es);
+    \draw[arrow] (ae) -- (es);
+\end{tikzpicture}
+\caption{Jerarqu\'{i}a de excepciones del sistema}
+\end{figure}
+
+\subsection*{Anexo C: Formato de Archivos CSV}
+
+\textbf{materiales.csv} --- Delimitador: \texttt{|}
+
+\begin{lstlisting}[style=mystyle, caption={Formato de materiales.csv}]
+L|L-101|Estructura de Datos y Algoritmos en C++|3|3|Thomas Cormen|1312
+T|T-001|Sistema de deteccion de intrusos|1|1|Carlos Mendoza|Ing. Sistemas|2025
+R|R-001|Revista Medica Herediana|3|3|45|Junio
+\end{lstlisting}
+
+\textbf{usuarios.csv} --- Delimitador: \texttt{\textbar}
+
+\begin{lstlisting}[style=mystyle, caption={Formato de usuarios.csv}]
+72345601|2021100101|Alejandro Quispe Mamani|alejandro.quispe@ucsm.edu.pe|951234001|01/03/2026|0
+\end{lstlisting}
+
+\textbf{prestamos.csv} --- Delimitador: \texttt{\textbar}
+
+\begin{lstlisting}[style=mystyle, caption={Formato de prestamos.csv}]
+1|72345601|L-101|01/05/2026|04/05/2026|03/05/2026|0|0|0
+\end{lstlisting}
+
+Campos del pr\'{e}stamo: ID | DNI | C\'{o}digo Material | Fecha Pr\'{e}stamo | Fecha Devoluci\'{o}n Esperada | Fecha Devoluci\'{o}n Real | Multa | Activo (1/0) | Renovaciones
+
+\vspace{1.5cm}
+
+% ============================================================================
+% REPOSITORIO GITHUB
+% ============================================================================
+\begin{tcolorbox}[
+    enhanced,
+    colback=gray!15,
+    colframe=gray!60,
+    arc=4mm,
+    left=8mm, right=8mm, top=6mm, bottom=6mm,
+    fonttitle=\Large\bfseries,
+    title={\faGithub\hspace{0.5em}Repositorio del Proyecto},
+    coltitle=black,
+    attach boxed title to top left={yshift=-2mm, xshift=6mm},
+    boxed title style={colback=gray!30, colframe=gray!60, arc=2mm},
+]
+\centering
+\vspace{0.3cm}
+{\large C\'{o}digo fuente disponible en GitHub:}\\[0.5cm]
+{\Large\bfseries\url{https://github.com/giansocial/Biblioteca-UCSM}}\\[0.5cm]
+{\small Clone el repositorio con:}\\[0.2cm]
+\texttt{git clone https://github.com/giansocial/Biblioteca-UCSM.git}
+\vspace{0.3cm}
+\end{tcolorbox}
+
+\vspace{1.5cm}
+
+% ============================================================================
+% VIDEO DE YOUTUBE
+% ============================================================================
+\begin{tcolorbox}[
+    enhanced,
+    colback=red!8,
+    colframe=red!70!black,
+    arc=4mm,
+    left=8mm, right=8mm, top=6mm, bottom=6mm,
+    fonttitle=\Large\bfseries,
+    title={\faYoutube\hspace{0.5em}Link del Video de la Explicaci\'{o}n del Sistema},
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm, xshift=6mm},
+    boxed title style={colback=red!70!black, colframe=red!70!black, arc=2mm},
+]
+\centering
+\vspace{0.3cm}
+{\large Video explicativo del funcionamiento completo del sistema:}\\[0.5cm]
+{\Large\bfseries\color{red!70!black}\url{https://youtu.be/shlsH5ynHzg}}\\[0.5cm]
+
+\vspace{0.3cm}
+\end{tcolorbox}

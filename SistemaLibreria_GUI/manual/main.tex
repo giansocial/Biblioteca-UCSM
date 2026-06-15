@@ -1,0 +1,65 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% IMPORTANTE: Compilar con XeLaTeX                            %
+% Manual de Usuario - Sistema de Biblioteca Universitaria     %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass{style}
+\usepackage{hyperref}
+\begin{document}
+%%%%%%%%%%%%%%%%% RENOMBRE %%%%%%%%%%%%%%%%%
+\graphicspath{ {./img/} }
+\renewcommand{\contentsname}{Índice de contenido}
+\renewcommand{\listfigurename}{Índice de figuras}
+\renewcommand{\listtablename}{Índice de Tablas}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Imagen}
+\renewcommand*{\lstlistingname}{Código}
+
+\hypersetup{
+    citecolor=blue,
+    linkcolor=black,
+    urlcolor=blue,
+    pdftitle={Manual de Usuario - Sistema de Biblioteca UCSM}
+}
+%%%%%%%%%%%%%%%%% ENCABEZADO %%%%%%%%%%%%%%%%%
+\fancyhead[L]{
+  \begin{picture}(0,0) \put(-40,16){\includegraphics[width=18mm]{img/ucsm.logo.solo.png}} \end{picture}
+  \put(8,40){\textcolor{gray}{\scriptsize{\begin{tabular}{l}
+    UNIVERSIDAD CATÓLICA SANTA MARÍA\\
+    ESCUELA DE INGENIERÍA DE SISTEMAS\\
+    FACULTAD DE CIENCIAS E INGENIERÍAS FÍSICAS Y FORMALES
+  \end{tabular}}}}
+}
+\rhead{}
+
+%%%%%%%%%%%%%%%%% PORTADA %%%%%%%%%%%%%%%%%
+\input{content/portada}
+
+%%%%%%%%%%%%%%%%% PARTICIPACION %%%%%%%%%%%%%%%%%
+\input{content/participacion}
+
+%%%%%%%%%%%%%%%%% INDICES %%%%%%%%%%%%%%%%%
+\setstretch{1}
+    \tableofcontents
+\newpage
+    \listoftables
+    \listoffigures
+    \lstlistoflistings
+\vspace*{\fill}
+
+%%%%%%%%%%%%%%%%% ESPACIADO %%%%%%%%%%%%%%%%%
+\setstretch{1.15}
+
+%%%%%%%%%%%%%%%%% CONTENIDO %%%%%%%%%%%%%%%%%
+\newpage
+\input{content/texto}
+
+%%%%%%%%%%%%%%%%% BIBLIOGRAFIA %%%%%%%%%%%%%%%%%
+\newpage
+\input{content/bibliografia}
+
+%%%%%%%%%%%%%%%%% ANEXOS %%%%%%%%%%%%%%%%%
+\newpage
+\input{content/anexos}
+
+\end{document}

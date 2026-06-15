@@ -1,0 +1,1001 @@
+% ============================================================================
+%                    MANUAL DE USUARIO - SISTEMA DE BIBLIOTECA
+% ============================================================================
+
+\section{Introducci\'{o}n}
+
+El presente manual de usuario describe el funcionamiento del \textbf{Sistema de Gesti\'{o}n de Biblioteca Universitaria}, desarrollado como proyecto final del curso \textit{Lenguajes de Programaci\'{o}n II} de la Escuela Profesional de Ingenier\'{i}a de Sistemas de la Universidad Cat\'{o}lica de Santa Mar\'{i}a (UCSM).
+
+El sistema permite la administraci\'{o}n integral de materiales bibliogr\'{a}ficos (libros, tesis y revistas), usuarios y pr\'{e}stamos de una biblioteca universitaria, ofreciendo una interfaz web moderna accesible desde cualquier navegador.
+
+\subsection{Alcance del sistema}
+
+\begin{itemize}
+    \item Registro y gesti\'{o}n de materiales bibliogr\'{a}ficos (libros, tesis, revistas)
+    \item Registro y gesti\'{o}n de usuarios con validaci\'{o}n de DNI v\'{i}a RENIEC
+    \item Registro de pr\'{e}stamos con selecci\'{o}n de fechas mediante calendario
+    \item Devoluci\'{o}n de materiales con c\'{a}lculo autom\'{a}tico de multas
+    \item Panel de anal\'{i}tica con gr\'{a}ficas interactivas
+    \item Escaneo de c\'{o}digos de barras para DNI y libros
+    \item Consulta de API RENIEC para autocompletado de nombres
+\end{itemize}
+
+\subsection{Tecnolog\'{i}as utilizadas}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Componente} & \textbf{Tecnolog\'{i}a} \\
+\hline
+Backend & C++17 con httplib.h \\
+\hline
+Frontend & HTML5, CSS3, JavaScript \\
+\hline
+Servidor HTTP & httplib (single-header C++) \\
+\hline
+Persistencia & Archivos CSV con delimitador \texttt{|} \\
+\hline
+Gr\'{a}ficas & Chart.js \\
+\hline
+Esc\'{a}ner de c\'{o}digos & html5-qrcode v2.3.8 \\
+\hline
+Consulta DNI & API RENIEC (apis.net.pe) \\
+\hline
+Animaci\'{o}n de fondo & particles.js \\
+\hline
+\end{tabular}
+\caption{Stack tecnol\'{o}gico del sistema}
+\end{table}
+
+% ============================================================================
+\section{Requisitos del Sistema}
+
+\subsection{Requisitos de hardware}
+
+\begin{itemize}
+    \item Procesador: Intel Core i3 o superior / Apple M1 o superior
+    \item Memoria RAM: 4 GB m\'{i}nimo
+    \item Espacio en disco: 50 MB
+    \item C\'{a}mara web (opcional, para esc\'{a}ner de c\'{o}digos de barras)
+\end{itemize}
+
+\subsection{Requisitos de software}
+
+\begin{itemize}
+    \item Sistema operativo: macOS, Linux o Windows
+    \item Compilador C++17: \texttt{clang++} o \texttt{g++}
+    \item Navegador web moderno (Chrome, Firefox, Safari, Edge)
+    \item Conexi\'{o}n a Internet (para consulta RENIEC y bibliotecas CDN)
+\end{itemize}
+
+% ============================================================================
+\section{Instalaci\'{o}n y Configuraci\'{o}n}
+
+\subsection{Compilaci\'{o}n del servidor}
+
+\begin{stepsbox}[Pasos de compilaci\'{o}n]
+\begin{enumerate}
+    \item Abrir una terminal en la carpeta del proyecto
+    \item Ejecutar el comando de compilaci\'{o}n
+    \item Verificar que se gener\'{o} el ejecutable
+\end{enumerate}
+\end{stepsbox}
+
+\vspace{0.5cm}
+
+\begin{consolebox}[Compilaci\'{o}n en macOS / Linux]
+\verb|$ clang++ -std=c++17 -O2 -o SistemaLibreria_GUI_Mac main.cpp -lpthread|
+\end{consolebox}
+
+\begin{consolebox}[Ejecuci\'{o}n en Windows (Recomendado)]
+\verb|Solo dar doble clic en el archivo: IniciarBiblioteca.bat|
+\end{consolebox}
+
+\begin{warningbox}[Importante]
+El archivo \texttt{httplib.h} debe estar en el mismo directorio que \texttt{main.cpp}. Este archivo es una biblioteca de cabecera \'{u}nica (\textit{single-header}) que provee toda la funcionalidad del servidor HTTP.
+\end{warningbox}
+
+\subsection{Ejecuci\'{o}n del servidor}
+
+\begin{consolebox}[Iniciar el servidor]
+\verb|$ ./SistemaLibreria_GUI_Mac|\\[0.2cm]
+\verb|========================================|\\
+\verb|  SISTEMA DE BIBLIOTECA UNIVERSITARIA|\\
+\verb|  Servidor HTTP en puerto 8080|\\
+\verb|========================================|\\
+\verb|[INFO] Materiales cargados: 110|\\
+\verb|[INFO] Usuarios cargados: 35|\\
+\verb|[INFO] Prestamos cargados: 55|\\
+\verb|Servidor escuchando en http://localhost:8080|
+\end{consolebox}
+
+\begin{successbox}[Servidor listo]
+Una vez que aparezca el mensaje \texttt{Servidor escuchando en http://localhost:8080}, abra su navegador web y navegue a esa direcci\'{o}n.
+\end{successbox}
+
+\subsection{Estructura de archivos}
+
+\begin{infobox}[Estructura del proyecto]
+\dirtree{%
+.1 SistemaLibreria\_GUI/.
+.2 main.cpp\DTcomment{Servidor C++ ($\sim$2700 l\'{i}neas)}.
+.2 httplib.h\DTcomment{Biblioteca HTTP single-header}.
+.2 materiales.csv\DTcomment{Base de datos de materiales}.
+.2 usuarios.csv\DTcomment{Base de datos de usuarios}.
+.2 prestamos.csv\DTcomment{Base de datos de pr\'{e}stamos}.
+.2 public/.
+.3 index.html\DTcomment{Interfaz web ($\sim$1200 l\'{i}neas)}.
+}
+\end{infobox}
+
+% ============================================================================
+\section{Gu\'{i}a R\'{a}pida: Probar el Sistema desde Cero}
+
+A continuaci\'{o}n se describe paso a paso c\'{o}mo descargar, compilar y probar el sistema completo.
+
+\subsection{Paso 1: Clonar el repositorio}
+
+\begin{consolebox}[Clonar desde GitHub]
+\verb|$ git clone https://github.com/giansocial/Biblioteca-UCSM.git|\\
+\verb|$ cd SistemaLibreria_GUI|
+\end{consolebox}
+
+\subsection{Paso 2: Compilar el proyecto}
+
+\begin{consolebox}[Compilar]
+\verb|$ clang++ -std=c++17 -O2 -o SistemaLibreria_GUI_Mac main.cpp -lpthread|
+\end{consolebox}
+
+\begin{tipbox}[Windows]
+En Windows simplemente haga doble clic en el archivo \texttt{IniciarBiblioteca.bat} y el sistema se iniciar\'{a} autom\'{a}ticamente.
+\end{tipbox}
+
+\subsection{Paso 3: Ejecutar el servidor}
+
+\begin{consolebox}[Ejecutar]
+\verb|$ ./SistemaLibreria_GUI_Mac|
+\end{consolebox}
+
+Deber\'{i}a ver en la terminal la confirmaci\'{o}n de carga de datos y el mensaje del servidor.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{img/FIGURA1.png}
+\caption{Terminal al ejecutar el servidor}
+\end{figure}
+
+\subsection{Paso 4: Abrir el navegador}
+
+Abra su navegador web (Chrome, Firefox, Safari o Edge) y navegue a:
+
+\begin{center}
+\Large\texttt{http://localhost:8080}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/FIGURA2.png}
+\caption{Dashboard principal del sistema}
+\end{figure}
+
+\subsection{Paso 5: Explorar los Materiales}
+
+Haga clic en \textbf{\faBook\ Materiales} en la barra lateral. Ver\'{a} todas las tarjetas de materiales con su informaci\'{o}n.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/FIGURA3.png}
+\caption{M\'{o}dulo de Materiales bibliogr\'{a}ficos}
+\end{figure}
+
+\subsection{Paso 6: Explorar los Usuarios}
+
+Haga clic en \textbf{\faUsers\ Usuarios} para ver el listado de los 35 usuarios registrados.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/FIGURA4.png}
+\caption{M\'{o}dulo de Usuarios registrados}
+\end{figure}
+
+\subsection{Paso 7: Ver los Pr\'{e}stamos}
+
+Haga clic en \textbf{\faExchange*\ Pr\'{e}stamos} para ver los pr\'{e}stamos activos y devueltos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/FIGURA5.png}
+\caption{M\'{o}dulo de Pr\'{e}stamos}
+\end{figure}
+
+\subsection{Paso 8: Registrar un nuevo Pr\'{e}stamo}
+
+Haga clic en \textbf{\faClipboard\ Registros} y seleccione la pesta\~{n}a \textbf{Pr\'{e}stamo}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{img/FIGURA6.png}
+\caption{Formulario de Registro de Pr\'{e}stamo}
+\end{figure}
+
+\subsection{Paso 9: Registrar un nuevo Usuario con RENIEC}
+
+En \textbf{Registros} $\rightarrow$ pesta\~{n}a \textbf{Usuario}, ingrese un DNI de 8 d\'{i}gitos. El sistema consultar\'{a} autom\'{a}ticamente RENIEC.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{img/FIGURA7.png}
+\caption{Registro de Usuario con consulta RENIEC}
+\end{figure}
+
+\subsection{Paso 10: Usar el Esc\'{a}ner de C\'{o}digos de Barras}
+
+En el formulario de pr\'{e}stamo, haga clic en el icono \faCamera\ junto al campo de DNI o material.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{img/FIGURA8.png}
+\caption{Esc\'{a}ner de c\'{o}digos de barras integrado}
+\end{figure}
+
+\subsection{Paso 11: Ver Reportes y Anal\'{i}tica}
+
+Haga clic en \textbf{\faChartBar\ Reportes} para ver las gr\'{a}ficas interactivas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{img/FIGURA10.png}
+\caption{M\'{o}dulo de Reportes y Anal\'{i}tica}
+\end{figure}
+
+\subsection{Paso 12: Registrar una Devoluci\'{o}n}
+
+En la vista de \textbf{Pr\'{e}stamos}, ubique un pr\'{e}stamo activo y haga clic en \textbf{Devolver}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{img/FIGURA11.png}
+\caption{Confirmaci\'{o}n de devoluci\'{o}n de material}
+\end{figure}
+
+% ============================================================================
+\section{Interfaz Principal}
+
+Al acceder a \texttt{http://localhost:8080}, se presenta el panel principal del sistema con una barra de navegaci\'{o}n lateral y el contenido central.
+
+\subsection{Barra de navegaci\'{o}n}
+
+La barra lateral izquierda contiene las siguientes secciones:
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Icono} & \textbf{Secci\'{o}n} & \textbf{Descripci\'{o}n} \\
+\hline
+\faHome & Dashboard & Panel principal con estad\'{i}sticas \\
+\hline
+\faBook & Materiales & Gesti\'{o}n de libros, tesis y revistas \\
+\hline
+\faUsers & Usuarios & Gesti\'{o}n de usuarios registrados \\
+\hline
+\faExchange* & Pr\'{e}stamos & Gesti\'{o}n de pr\'{e}stamos activos \\
+\hline
+\faClipboard & Registros & Formularios de registro \\
+\hline
+\faChartBar & Reportes & Anal\'{i}tica y gr\'{a}ficas \\
+\hline
+\end{tabular}
+\caption{Secciones del sistema}
+\end{table}
+
+\subsection{Dashboard}
+
+El panel principal muestra:
+
+\begin{itemize}
+    \item \textbf{Tarjetas de resumen}: Total de materiales, usuarios, pr\'{e}stamos activos y multas pendientes
+    \item \textbf{Adquisiciones recientes}: Los \'{u}ltimos 8 materiales agregados al sistema con la etiqueta \texttt{NUEVO}
+    \item \textbf{Acceso r\'{a}pido}: Bot\'{o}n para registrar un nuevo pr\'{e}stamo directamente
+\end{itemize}
+
+% ============================================================================
+\section{M\'{o}dulo de Materiales}
+
+\subsection{Visualizaci\'{o}n de materiales}
+
+La secci\'{o}n de materiales muestra todos los materiales bibliogr\'{a}ficos en formato de tarjetas (\textit{cards}), con la siguiente informaci\'{o}n:
+
+\begin{itemize}
+    \item \textbf{C\'{o}digo}: Identificador \'{u}nico (ej. \texttt{L-101}, \texttt{T-001}, \texttt{R-001})
+    \item \textbf{T\'{i}tulo}: Nombre del material
+    \item \textbf{Tipo}: Libro (\texttt{L}), Tesis (\texttt{T}) o Revista (\texttt{R})
+    \item \textbf{Disponibilidad}: N\'{u}mero de ejemplares disponibles / total
+    \item \textbf{Autor}: Autor del material
+    \item \textbf{Informaci\'{o}n adicional}: P\'{a}ginas (libros), departamento y a\~{n}o (tesis), volumen y mes (revistas)
+\end{itemize}
+
+\begin{infobox}[Prefijos de c\'{o}digo]
+\begin{itemize}
+    \item \texttt{L-XXX}: Libros (ej. L-101 = Estructura de Datos y Algoritmos en C++)
+    \item \texttt{T-XXX}: Tesis (ej. T-001 = Sistema de detecci\'{o}n de intrusos basado en IA)
+    \item \texttt{R-XXX}: Revistas (ej. R-001 = Revista M\'{e}dica Herediana)
+\end{itemize}
+\end{infobox}
+
+\subsection{B\'{u}squeda y filtrado}
+
+El campo de b\'{u}squeda en la parte superior permite filtrar materiales por:
+\begin{itemize}
+    \item T\'{i}tulo del material
+    \item C\'{o}digo del material
+    \item Nombre del autor
+\end{itemize}
+
+La b\'{u}squeda es en tiempo real: los resultados se actualizan conforme se escribe.
+
+\subsection{Registro de materiales}
+
+\begin{stepsbox}[Registrar un nuevo material]
+\begin{enumerate}
+    \item Navegar a la secci\'{o}n \textbf{Registros}
+    \item Seleccionar la pesta\~{n}a \textbf{Material}
+    \item Seleccionar el tipo de material (Libro, Tesis o Revista)
+    \item Completar los campos requeridos:
+    \begin{itemize}
+        \item C\'{o}digo \'{u}nico
+        \item T\'{i}tulo
+        \item Cantidad de ejemplares
+        \item Autor / Datos adicionales seg\'{u}n tipo
+    \end{itemize}
+    \item Hacer clic en \textbf{Registrar Material}
+\end{enumerate}
+\end{stepsbox}
+
+\begin{warningbox}[Validaci\'{o}n de c\'{o}digos]
+El sistema no permite c\'{o}digos duplicados. Si intenta registrar un material con un c\'{o}digo ya existente, se mostrar\'{a} un mensaje de error.
+\end{warningbox}
+
+% ============================================================================
+\section{M\'{o}dulo de Usuarios}
+
+\subsection{Visualizaci\'{o}n de usuarios}
+
+La secci\'{o}n de usuarios muestra todos los usuarios registrados con:
+
+\begin{itemize}
+    \item \textbf{DNI}: Documento Nacional de Identidad (8 d\'{i}gitos)
+    \item \textbf{C\'{o}digo de estudiante}: C\'{o}digo universitario UCSM
+    \item \textbf{Nombre completo}: Nombres y apellidos
+    \item \textbf{Correo electr\'{o}nico}: Email institucional (@ucsm.edu.pe)
+    \item \textbf{Tel\'{e}fono}: N\'{u}mero de contacto
+    \item \textbf{Fecha de registro}: Fecha de alta en el sistema
+    \item \textbf{Penalidad}: Monto de multas pendientes (S/.)
+\end{itemize}
+
+\subsection{Registro de usuarios}
+
+\begin{stepsbox}[Registrar un nuevo usuario]
+\begin{enumerate}
+    \item Navegar a la secci\'{o}n \textbf{Registros}
+    \item Seleccionar la pesta\~{n}a \textbf{Usuario}
+    \item Ingresar el DNI (8 d\'{i}gitos)
+    \item El sistema consultar\'{a} autom\'{a}ticamente la API RENIEC para obtener el nombre
+    \item Completar los campos restantes:
+    \begin{itemize}
+        \item C\'{o}digo de estudiante
+        \item Correo electr\'{o}nico
+        \item Tel\'{e}fono (opcional)
+    \end{itemize}
+    \item Hacer clic en \textbf{Registrar Usuario}
+\end{enumerate}
+\end{stepsbox}
+
+\subsection{Consulta RENIEC autom\'{a}tica}
+
+\begin{successbox}[Autocompletado de nombre]
+Al ingresar un DNI v\'{a}lido de 8 d\'{i}gitos en el campo correspondiente, el sistema realiza autom\'{a}ticamente una consulta a la API de RENIEC a trav\'{e}s del backend C++. Si el DNI es encontrado, los campos de \textbf{Nombres} y \textbf{Apellidos} se completan autom\'{a}ticamente.
+\end{successbox}
+
+\begin{tipbox}[Proxy backend]
+La consulta RENIEC se realiza a trav\'{e}s del endpoint \texttt{/api/reniec} del servidor C++, evitando problemas de CORS. El backend utiliza \texttt{curl} para consultar \texttt{apis.net.pe/v1/dni}.
+\end{tipbox}
+
+% ============================================================================
+\section{M\'{o}dulo de Pr\'{e}stamos}
+
+\subsection{Visualizaci\'{o}n de pr\'{e}stamos}
+
+La secci\'{o}n de pr\'{e}stamos muestra el listado de todos los pr\'{e}stamos con su estado:
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Estado} & \textbf{Color} & \textbf{Significado} \\
+\hline
+Activo & \colorbox{green!20}{Verde} & Pr\'{e}stamo vigente, material a\'{u}n no devuelto \\
+\hline
+Devuelto & \colorbox{gray!20}{Gris} & Material ya devuelto \\
+\hline
+Vencido & \colorbox{red!20}{Rojo} & Fecha de devoluci\'{o}n superada sin entrega \\
+\hline
+\end{tabular}
+\caption{Estados de pr\'{e}stamo}
+\end{table}
+
+\subsection{Registro de pr\'{e}stamos}
+
+\begin{stepsbox}[Registrar un nuevo pr\'{e}stamo]
+\begin{enumerate}
+    \item Navegar a \textbf{Registros} $\rightarrow$ pesta\~{n}a \textbf{Pr\'{e}stamo}
+    \item Ingresar el \textbf{DNI del usuario}:
+    \begin{itemize}
+        \item Manualmente (8 d\'{i}gitos)
+        \item Mediante esc\'{a}ner de c\'{o}digo de barras del DNI
+    \end{itemize}
+    \item Ingresar el \textbf{C\'{o}digo del material}:
+    \begin{itemize}
+        \item Manualmente (ej. L-101)
+        \item Mediante esc\'{a}ner del c\'{o}digo de barras/ISBN del libro
+    \end{itemize}
+    \item Seleccionar la \textbf{Fecha de devoluci\'{o}n} usando el calendario:
+    \begin{itemize}
+        \item La fecha ``Desde'' se establece autom\'{a}ticamente al d\'{i}a actual
+        \item La fecha ``Hasta'' permite un m\'{a}ximo de 4 d\'{i}as
+    \end{itemize}
+    \item Ingresar opcionalmente el \textbf{Tel\'{e}fono} del usuario
+    \item Hacer clic en \textbf{Registrar Pr\'{e}stamo}
+\end{enumerate}
+\end{stepsbox}
+
+\begin{warningbox}[Restricciones de pr\'{e}stamo]
+\begin{itemize}
+    \item El usuario debe estar registrado en el sistema
+    \item El material debe tener stock disponible
+    \item La duraci\'{o}n m\'{a}xima del pr\'{e}stamo es de 4 d\'{i}as
+    \item No se pueden registrar pr\'{e}stamos con fecha pasada
+\end{itemize}
+\end{warningbox}
+
+\subsection{Devoluci\'{o}n de materiales}
+
+\begin{stepsbox}[Registrar una devoluci\'{o}n]
+\begin{enumerate}
+    \item En la vista de \textbf{Pr\'{e}stamos}, localizar el pr\'{e}stamo activo
+    \item Hacer clic en el bot\'{o}n \textbf{Devolver}
+    \item El sistema registra la devoluci\'{o}n con la fecha actual
+    \item Si la devoluci\'{o}n es tard\'{i}a, se calcula autom\'{a}ticamente una multa de \textbf{S/. 1.50 por d\'{i}a de retraso}
+\end{enumerate}
+\end{stepsbox}
+
+\begin{dangerbox}[Multas por retraso]
+El sistema calcula autom\'{a}ticamente las multas cuando un material se devuelve despu\'{e}s de la fecha l\'{i}mite. La multa es de \textbf{S/. 1.50 por cada d\'{i}a} de retraso y se a\~{n}ade al registro del usuario como penalidad acumulada.
+\end{dangerbox}
+
+% ============================================================================
+\section{Esc\'{a}ner de C\'{o}digos de Barras}
+
+El sistema integra un esc\'{a}ner de c\'{o}digos de barras mediante la c\'{a}mara del dispositivo, utilizando la biblioteca \texttt{html5-qrcode}.
+
+\subsection{Formatos soportados}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Formato} & \textbf{Uso} & \textbf{Ubicaci\'{o}n} \\
+\hline
+CODE\_128 & C\'{o}digo 1D del DNI & Frente del DNI peruano \\
+\hline
+PDF\_417 & C\'{o}digo 2D del DNI & Reverso del DNI peruano \\
+\hline
+EAN\_13 & ISBN de libros & Contratapa del libro \\
+\hline
+CODE\_39 / CODE\_93 & C\'{o}digos de inventario & Etiquetas de biblioteca \\
+\hline
+QR\_CODE & C\'{o}digos QR & Varios \\
+\hline
+\end{tabular}
+\caption{Formatos de c\'{o}digo de barras soportados}
+\end{table}
+
+\subsection{Uso del esc\'{a}ner}
+
+\begin{stepsbox}[Escanear un c\'{o}digo]
+\begin{enumerate}
+    \item En el formulario de registro de pr\'{e}stamo, hacer clic en el \'{i}cono de esc\'{a}ner (\faCamera) junto al campo de DNI o material
+    \item Se abrir\'{a} el modal del esc\'{a}ner con la vista de la c\'{a}mara
+    \item Apuntar la c\'{a}mara al c\'{o}digo de barras
+    \item Al detectar un c\'{o}digo v\'{a}lido:
+    \begin{itemize}
+        \item La pantalla se ilumina de \textbf{verde}
+        \item Aparece el texto \textbf{``VERIFICADO''} en el centro
+        \item El esc\'{a}ner se cierra autom\'{a}ticamente
+        \item El campo se completa con el valor detectado
+    \end{itemize}
+\end{enumerate}
+\end{stepsbox}
+
+\begin{tipbox}[Consejos para el escaneo]
+\begin{itemize}
+    \item Aseg\'{u}rese de tener buena iluminaci\'{o}n
+    \item Mantenga el c\'{o}digo de barras centrado en la vista de la c\'{a}mara
+    \item Para DNI: el c\'{o}digo CODE\_128 frontal es el m\'{a}s f\'{a}cil de escanear
+    \item Para libros: use el ISBN (EAN-13) de la contratapa
+    \item El navegador solicitar\'{a} permiso para acceder a la c\'{a}mara la primera vez
+\end{itemize}
+\end{tipbox}
+
+% ============================================================================
+\section{M\'{o}dulo de Reportes y Anal\'{i}tica}
+
+La secci\'{o}n de reportes presenta gr\'{a}ficas interactivas generadas con Chart.js.
+
+\subsection{Gr\'{a}ficas disponibles}
+
+\begin{enumerate}
+    \item \textbf{Distribuci\'{o}n por tipo de material} (gr\'{a}fica de dona): Muestra la proporci\'{o}n de libros, tesis y revistas en el inventario.
+
+    \item \textbf{Materiales m\'{a}s prestados} (gr\'{a}fica de barras horizontales): Top 10 de materiales con mayor n\'{u}mero de pr\'{e}stamos.
+
+    \item \textbf{Pr\'{e}stamos por mes} (gr\'{a}fica de l\'{i}neas): Evoluci\'{o}n temporal de los pr\'{e}stamos a lo largo de los meses.
+\end{enumerate}
+
+\begin{infobox}[Datos en tiempo real]
+Las gr\'{a}ficas se generan din\'{a}micamente con los datos actuales del sistema. Cada vez que se navega a la secci\'{o}n de reportes, los datos se recalculan.
+\end{infobox}
+
+% ============================================================================
+\section{Datos Precargados}
+
+El sistema viene precargado con datos de demostraci\'{o}n para facilitar la evaluaci\'{o}n:
+
+\subsection{Materiales (110 registros)}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|l|}
+\hline
+\textbf{Escuela Profesional} & \textbf{Cantidad} & \textbf{C\'{o}digos} \\
+\hline
+Ingenier\'{i}a de Sistemas & 15 & L-101 a L-115 \\
+\hline
+Ingenier\'{i}a Civil & 6 & L-201 a L-206 \\
+\hline
+Medicina Humana & 6 & L-301 a L-306 \\
+\hline
+Derecho & 6 & L-401 a L-406 \\
+\hline
+Arquitectura & 5 & L-501 a L-505 \\
+\hline
+Ingenier\'{i}a Industrial & 5 & L-601 a L-605 \\
+\hline
+Psicolog\'{i}a & 5 & L-701 a L-705 \\
+\hline
+Administraci\'{o}n y Contabilidad & 5 & L-801 a L-805 \\
+\hline
+Ingenier\'{i}a Electr\'{o}nica y Mec\'{a}nica & 5 & L-901 a L-905 \\
+\hline
+Enfermer\'{i}a y Obstetricia & 5 & L-1001 a L-1005 \\
+\hline
+Farmacia y Bioqu\'{i}mica & 4 & L-1101 a L-1104 \\
+\hline
+Odontolog\'{i}a & 4 & L-1201 a L-1204 \\
+\hline
+Ingenier\'{i}a de Minas & 4 & L-1301 a L-1304 \\
+\hline
+Ingenier\'{i}a Ambiental & 4 & L-1401 a L-1404 \\
+\hline
+Educaci\'{o}n & 4 & L-1501 a L-1504 \\
+\hline
+Comunicaci\'{o}n Social & 4 & L-1601 a L-1604 \\
+\hline
+Veterinaria y Biolog\'{i}a & 4 & L-1701 a L-1704 \\
+\hline
+Ing. de Industria Alimentaria & 4 & L-1801 a L-1804 \\
+\hline
+Generales (todas las carreras) & 5 & L-1901 a L-1905 \\
+\hline
+Tesis & 5 & T-001 a T-005 \\
+\hline
+Revistas & 5 & R-001 a R-005 \\
+\hline
+\end{tabular}
+\caption{Distribuci\'{o}n de materiales por escuela profesional}
+\end{table}
+
+\subsection{Usuarios (35 registros)}
+
+Todos los usuarios tienen correos institucionales \texttt{@ucsm.edu.pe} y DNIs peruanos v\'{a}lidos. Los c\'{o}digos de estudiante siguen el formato UCSM est\'{a}ndar.
+
+\subsection{Pr\'{e}stamos (55 registros)}
+
+\begin{itemize}
+    \item \textbf{45 pr\'{e}stamos devueltos}: Distribuidos entre mayo y junio 2026
+    \item \textbf{10 pr\'{e}stamos activos}: Con fechas de devoluci\'{o}n pr\'{o}ximas
+    \item \textbf{2 pr\'{e}stamos con multa}: Devueltos con retraso (S/. 3.00 cada uno)
+\end{itemize}
+
+% ============================================================================
+\section{Arquitectura del Sistema}
+
+\subsection{Arquitectura general}
+
+El sistema sigue una arquitectura \textbf{cliente-servidor} donde:
+
+\begin{itemize}
+    \item El \textbf{servidor C++} (\texttt{main.cpp}) maneja toda la l\'{o}gica de negocio, persistencia de datos y sirve archivos est\'{a}ticos
+    \item El \textbf{cliente web} (\texttt{index.html}) consume la API REST del servidor y presenta la interfaz gr\'{a}fica
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, minimum width=3.5cm, minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth}
+]
+    \node[box, fill=azulmedio!20] (browser) at (0, 0) {Navegador Web\\(index.html)};
+    \node[box, fill=successcolor!20] (server) at (6, 0) {Servidor C++\\(main.cpp)};
+    \node[box, fill=warningcolor!20] (csv) at (12, 0) {Archivos CSV\\(persistencia)};
+    \node[box, fill=tipcolor!20] (reniec) at (6, -2.5) {API RENIEC\\(apis.net.pe)};
+
+    \draw[arrow] (browser) -- node[above, font=\scriptsize] {HTTP REST} (server);
+    \draw[arrow] (server) -- node[above, font=\scriptsize] {Lectura/Escritura} (csv);
+    \draw[arrow] (server) -- node[right, font=\scriptsize] {curl proxy} (reniec);
+\end{tikzpicture}
+\caption{Diagrama de arquitectura del sistema}
+\end{figure}
+
+\subsection{Endpoints de la API REST}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\scriptsize
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{M\'{e}todo} & \textbf{Endpoint} & \textbf{Descripci\'{o}n} \\
+\hline
+GET & \texttt{/api/materiales} & Listar todos los materiales \\
+\hline
+POST & \texttt{/api/materiales} & Registrar nuevo material \\
+\hline
+DELETE & \texttt{/api/materiales/:id} & Eliminar material \\
+\hline
+GET & \texttt{/api/usuarios} & Listar todos los usuarios \\
+\hline
+POST & \texttt{/api/usuarios} & Registrar nuevo usuario \\
+\hline
+GET & \texttt{/api/prestamos} & Listar todos los pr\'{e}stamos \\
+\hline
+POST & \texttt{/api/prestamos} & Registrar nuevo pr\'{e}stamo \\
+\hline
+POST & \texttt{/api/devolver} & Registrar devoluci\'{o}n \\
+\hline
+GET & \texttt{/api/reniec?dni=X} & Consultar DNI en RENIEC \\
+\hline
+\end{tabular}
+\caption{Endpoints de la API}
+\end{table}
+
+% ============================================================================
+\section{Conceptos de Programaci\'{o}n Orientada a Objetos}
+
+El sistema implementa de manera integral los conceptos del s\'{i}labo del curso \textit{Lenguajes de Programaci\'{o}n II}. A continuaci\'{o}n se detallan los conceptos aplicados con referencia al c\'{o}digo fuente.
+
+\subsection{Abstracci\'{o}n y Encapsulamiento}
+
+Todas las clases del sistema utilizan modificadores de acceso (\texttt{private}, \texttt{protected}, \texttt{public}) para encapsular sus datos internos y exponer solo las interfaces necesarias.
+
+\begin{lstlisting}[style=cppstyle, caption={Ejemplo de encapsulamiento en la clase Fecha}]
+class Fecha {
+private:
+    int dia, mes, anio;       // Datos encapsulados
+public:
+    Fecha(int d, int m, int a) : dia(d), mes(m), anio(a) {}
+    int getDia() const { return dia; }   // Acceso controlado
+    int getMes() const { return mes; }
+    int getAnio() const { return anio; }
+    string aTexto() const;               // Interfaz publica
+};
+\end{lstlisting}
+
+\subsection{Herencia}
+
+El sistema demuestra los tres tipos de herencia de C++:
+
+\subsubsection{Herencia p\'{u}blica}
+
+\begin{lstlisting}[style=cppstyle, caption={Jerarqu\'{i}a de materiales bibliogr\'{a}ficos}]
+class MaterialBibliografico : public IMostrable,
+                               public ISerializable,
+                               public IPrestable {
+    // Clase base abstracta
+};
+
+class Libro : public MaterialBibliografico {
+    string autor;
+    int paginas;
+};
+
+class Tesis : public MaterialBibliografico {
+    string autor, departamento;
+    int anioPublicacion;
+};
+
+class Revista : public MaterialBibliografico {
+    int volumen;
+    string mesPub;
+};
+\end{lstlisting}
+
+\subsubsection{Herencia protegida y privada}
+
+\begin{lstlisting}[style=cppstyle, caption={Herencia protegida y privada}]
+// Herencia protegida
+class RegistroAuditoria : protected Fecha {
+    string accion, detalle;
+public:
+    // Accede a miembros de Fecha internamente
+};
+
+// Herencia privada
+class HistorialAccesos : private vector<RegistroAuditoria> {
+public:
+    void registrar(const string& acc, const string& det);
+    size_t total() const { return size(); }
+};
+\end{lstlisting}
+
+\subsection{Polimorfismo}
+
+\subsubsection{Funciones virtuales y binding din\'{a}mico}
+
+\begin{lstlisting}[style=cppstyle, caption={Polimorfismo con funciones virtuales}]
+class MaterialBibliografico {
+public:
+    virtual void mostrar() const = 0;       // Pura virtual
+    virtual string serializar(char d) const = 0;
+    virtual string toJSON() const;          // Virtual con impl.
+};
+
+// Uso polimorfico con punteros base:
+vector<unique_ptr<MaterialBibliografico>> materiales;
+for (auto& mat : materiales) {
+    mat->mostrar();     // Binding dinamico en runtime
+}
+\end{lstlisting}
+
+\subsubsection{Clases abstractas e interfaces}
+
+\begin{lstlisting}[style=cppstyle, caption={Interfaces puras}]
+class IMostrable {
+public:
+    virtual ~IMostrable() = default;
+    virtual void mostrar() const = 0;
+};
+
+class ISerializable {
+public:
+    virtual ~ISerializable() = default;
+    virtual string serializar(char delim) const = 0;
+};
+
+class IPrestable {
+public:
+    virtual ~IPrestable() = default;
+    virtual void prestar() = 0;
+    virtual void devolver() = 0;
+};
+\end{lstlisting}
+
+\subsection{Templates (Plantillas)}
+
+\begin{lstlisting}[style=cppstyle, caption={Template de clase Inventario}]
+template<typename T>
+class Inventario {
+    vector<unique_ptr<T>> items;
+public:
+    void agregar(unique_ptr<T> item);
+    T* buscar(const string& codigo);
+    bool eliminar(const string& codigo);
+    size_t cantidad() const;
+    const vector<unique_ptr<T>>& obtenerTodos() const;
+};
+\end{lstlisting}
+
+\subsection{Sobrecarga de Operadores}
+
+\begin{lstlisting}[style=cppstyle, caption={Sobrecarga de operadores en Fecha}]
+class Fecha {
+    // Operadores de comparacion
+    bool operator==(const Fecha& o) const;
+    bool operator<(const Fecha& o) const;
+    bool operator<=(const Fecha& o) const;
+    bool operator>(const Fecha& o) const;
+    Fecha operator+(int dias) const;
+
+    // Funcion amiga para operador de insercion
+    friend ostream& operator<<(ostream& os, const Fecha& f);
+};
+\end{lstlisting}
+
+\subsection{Funciones y Clases Amigas}
+
+\begin{lstlisting}[style=cppstyle, caption={Friend class y friend function}]
+class RegistroAuditoria : protected Fecha {
+    friend class Auditor;  // Clase amiga
+    string accion, detalle;
+};
+
+class Auditor {
+public:
+    static string inspeccionarRegistro(
+        const RegistroAuditoria& r) {
+        // Accede a miembros privados
+        return r.accion + ": " + r.detalle;
+    }
+};
+\end{lstlisting}
+
+\subsection{Miembros Est\'{a}ticos}
+
+\begin{lstlisting}[style=cppstyle, caption={Miembros est\'{a}ticos en Utilidades y Validador}]
+class Utilidades {
+public:
+    static string trim(const string& s);
+    static string aMinusculas(const string& s);
+    static vector<string> dividir(const string& l, char d);
+    static string sanitizar(const string& s);
+    static bool esNumerico(const string& s);
+};
+\end{lstlisting}
+
+\subsection{Smart Pointers}
+
+\begin{lstlisting}[style=cppstyle, caption={Uso de smart pointers}]
+// unique_ptr para ownership exclusivo
+vector<unique_ptr<MaterialBibliografico>> materiales;
+materiales.push_back(make_unique<Libro>(...));
+
+// No hay new/delete manual en todo el proyecto
+\end{lstlisting}
+
+\subsection{Method Chaining}
+
+\begin{lstlisting}[style=cppstyle, caption={Method chaining en Usuario}]
+class Usuario {
+public:
+    Usuario& setCorreo(const string& c) {
+        correo = c;
+        return *this;  // Autoreferencia
+    }
+    Usuario& setTelefono(const string& t) {
+        telefono = t;
+        return *this;
+    }
+};
+// Uso: usuario.setCorreo("x@y.com").setTelefono("999");
+\end{lstlisting}
+
+\subsection{Jerarqu\'{i}a de Excepciones}
+
+\begin{lstlisting}[style=cppstyle, caption={Jerarqu\'{i}a de excepciones personalizada}]
+class ExcepcionSistema : public exception {
+    string mensaje;
+public:
+    virtual string tipo() const { return "ERROR"; }
+    const char* what() const noexcept override;
+};
+
+class MaterialNoEncontrado : public ExcepcionSistema { };
+class SinStock : public ExcepcionSistema { };
+class CodigoDuplicado : public ExcepcionSistema { };
+class EntradaInvalida : public ExcepcionSistema { };
+class UsuarioNoEncontrado : public ExcepcionSistema { };
+class LimitePrestamos : public ExcepcionSistema { };
+class ArchivoError : public ExcepcionSistema { };
+\end{lstlisting}
+
+\subsection{Principios SOLID}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Principio} & \textbf{Aplicaci\'{o}n en el proyecto} \\
+\hline
+\textbf{S} - Responsabilidad \'{U}nica & Cada clase tiene una responsabilidad: \\
+ & \texttt{Fecha} (fechas), \texttt{Validador} (validaci\'{o}n), etc. \\
+\hline
+\textbf{O} - Abierto/Cerrado & \texttt{MaterialBibliografico} es extensible: \\
+ & nuevos tipos sin modificar la clase base \\
+\hline
+\textbf{L} - Sustituci\'{o}n de Liskov & \texttt{Libro}, \texttt{Tesis}, \texttt{Revista} sustituyen \\
+ & a \texttt{MaterialBibliografico} correctamente \\
+\hline
+\textbf{I} - Segregaci\'{o}n de Interfaces & \texttt{IMostrable}, \texttt{ISerializable}, \texttt{IPrestable} \\
+ & interfaces peque\~{n}as y espec\'{i}ficas \\
+\hline
+\textbf{D} - Inversi\'{o}n de Dependencias & El sistema depende de abstracciones \\
+ & (interfaces), no de implementaciones concretas \\
+\hline
+\end{tabular}
+\caption{Aplicaci\'{o}n de principios SOLID}
+\end{table}
+
+% ============================================================================
+\section{Resoluci\'{o}n de Problemas Comunes}
+
+\subsection{El servidor no inicia}
+
+\begin{dangerbox}[Error: puerto en uso]
+Si aparece el error \texttt{Address already in use}, otro proceso est\'{a} usando el puerto 8080. Soluciones:
+\begin{itemize}
+    \item Cerrar la instancia anterior del servidor
+    \item En macOS/Linux: \texttt{lsof -i :8080} para identificar el proceso, luego \texttt{kill <PID>}
+\end{itemize}
+\end{dangerbox}
+
+\subsection{Error de compilaci\'{o}n}
+
+\begin{warningbox}[Verificar compilador]
+Aseg\'{u}rese de usar un compilador compatible con C++17:
+\begin{itemize}
+    \item \texttt{clang++ --version} $\geq$ 5.0
+    \item \texttt{g++ --version} $\geq$ 7.0
+\end{itemize}
+\end{warningbox}
+
+\subsection{La consulta RENIEC no funciona}
+
+\begin{tipbox}[Verificar conexi\'{o}n]
+La consulta RENIEC requiere:
+\begin{itemize}
+    \item Conexi\'{o}n a Internet activa
+    \item El comando \texttt{curl} instalado en el sistema
+    \item La API \texttt{apis.net.pe} disponible
+\end{itemize}
+Si no funciona, puede registrar usuarios manualmente ingresando los nombres a mano.
+\end{tipbox}
+
+\subsection{El esc\'{a}ner no detecta c\'{o}digos}
+
+\begin{stepsbox}[Solucionar problemas del esc\'{a}ner]
+\begin{enumerate}
+    \item Verificar que el navegador tiene permiso de c\'{a}mara
+    \item Asegurar buena iluminaci\'{o}n
+    \item Mantener el c\'{o}digo de barras centrado y n\'{i}tido
+    \item Probar con diferentes distancias (10-30 cm)
+    \item Si usa HTTPS, verificar el certificado (o usar \texttt{localhost})
+\end{enumerate}
+\end{stepsbox}
+
+\subsection{Los datos no se guardan}
+
+\begin{infobox}[Persistencia CSV]
+Los datos se guardan autom\'{a}ticamente en archivos CSV cada vez que se realiza una operaci\'{o}n. Si los archivos CSV no existen, el sistema los crea autom\'{a}ticamente al iniciar. Verifique que tiene permisos de escritura en la carpeta del proyecto.
+\end{infobox}
+
+% ============================================================================
+\section{Glosario}
+
+\begin{description}[style=nextline]
+    \item[\faBook\hspace{0.3em} API] \textit{Application Programming Interface}. Conjunto de reglas que permite la comunicaci\'{o}n entre sistemas de software.
+    \item[\faCode\hspace{0.3em} C++17] Versi\'{o}n del est\'{a}ndar del lenguaje C++ publicada en 2017, con mejoras en templates, filesystem y structured bindings.
+    \item[\faServer\hspace{0.3em} CSV] \textit{Comma-Separated Values}. Formato de archivo para almacenar datos tabulares.
+    \item[\faIdCard\hspace{0.3em} DNI] Documento Nacional de Identidad del Per\'{u} (8 d\'{i}gitos).
+    \item[\faDatabase\hspace{0.3em} httplib] Biblioteca C++ de cabecera \'{u}nica para crear servidores y clientes HTTP.
+    \item[\faBarcode\hspace{0.3em} ISBN] \textit{International Standard Book Number}. C\'{o}digo \'{u}nico de 13 d\'{i}gitos para identificar libros.
+    \item[\faNetworkWired\hspace{0.3em} RENIEC] Registro Nacional de Identificaci\'{o}n y Estado Civil del Per\'{u}.
+    \item[\faExchange*\hspace{0.3em} REST] \textit{Representational State Transfer}. Estilo arquitect\'{o}nico para servicios web.
+    \item[\faObjectGroup\hspace{0.3em} SOLID] Acr\'{o}nimo de cinco principios de dise\~{n}o orientado a objetos.
+\end{description}

@@ -1,0 +1,130 @@
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+
+  \fill[bgred]
+    (current page.south west) rectangle (current page.north east);
+
+  % Patron superior
+  \foreach \i in {1,...,30}{
+    \node[regular polygon, regular polygon sides=6,
+          draw=patternred, line width=0.45pt, fill=none,
+          minimum size=\i*0.8cm, rotate=30, inner sep=0pt]
+    at ([xshift=1.8cm, yshift=-7.1cm]current page.north west) {};
+  }
+
+  % Patron inferior (centrado en el hexagono)
+  \foreach \i in {1,...,30}{
+    \node[regular polygon, regular polygon sides=6,
+          draw=patternred, line width=0.45pt, fill=none,
+          minimum size=\i*0.8cm, rotate=30, inner sep=0pt]
+    at ([xshift=3cm, yshift=3.5cm]current page.south west) {};
+  }
+  \node[regular polygon, regular polygon sides=6,
+        fill=hexfill, shape border rotate=30, minimum size=2.2cm, inner sep=0pt]
+  at ([xshift=3cm, yshift=3.5cm]current page.south west)
+  {\textcolor{white}{\fontsize{12}{15}\bfseries\selectfont 2026}};
+
+  %% -- CABECERA UNIVERSIDAD --
+  \node[anchor=north west]
+    at ([xshift=10.5cm, yshift=-2.0cm]current page.north west)
+    {\includegraphics[width=2cm, keepaspectratio]{img/ucsm.logo.solo.green.sinfondo.png}};
+
+  \draw[white!35!bgred, line width=0.7pt]
+    ([xshift=12.8cm, yshift=-2.0cm]current page.north west) --
+    ([xshift=12.8cm, yshift=-4.6cm]current page.north west);
+
+  \node[anchor=north west, align=left, text width=6cm]
+  at ([xshift=13.1cm, yshift=-2.1cm]current page.north west)
+  {%
+    \textcolor{labelcol}{\fontsize{8}{10}\selectfont UNIVERSIDAD}\\[0.1cm]
+    \textcolor{white}{\fontsize{18}{21}\bfseries\selectfont CAT\'{O}LICA}\\[0.05cm]
+    \textcolor{white}{\fontsize{9}{11}\selectfont DE SANTA MAR\'{I}A}%
+  };
+
+  %% -- TITULO --
+  \node[anchor=north west, text width=9cm, align=left]
+  at ([xshift=10.5cm, yshift=-7.5cm]current page.north west)
+  {\textcolor{white}{\fontsize{24}{30}\bfseries\selectfont
+    MANUAL DE \\[0.1cm] USUARIO}};
+
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-10.3cm]current page.north west)
+  {\textcolor{white}{\fontsize{13}{16}\itshape\selectfont
+   Sistema de Gesti\'{o}n de Biblioteca}};
+
+  \draw[white!50!bgred, line width=0.5pt]
+    ([xshift=10.5cm, yshift=-11.0cm]current page.north west) --
+    ([xshift=19.5cm, yshift=-11.0cm]current page.north west);
+
+  \node[anchor=north west]
+  at ([xshift=11.2cm, yshift=-11.5cm]current page.north west)
+  {\textcolor{white}{\fontsize{10}{13}\scshape\selectfont
+    Lenguajes de Programaci\'{o}n II}};
+
+  %% -- FECHA --
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-12.9cm]current page.north west)
+  {\textcolor{labelcol}{\fontsize{8}{10}\bfseries\selectfont
+    FECHA DE ENTREGA}};
+
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-13.6cm]current page.north west)
+  {\textcolor{white}{\fontsize{10}{12}\selectfont
+    14 de junio de 2026}};
+
+  \draw[white!30!bgred, line width=0.4pt]
+    ([xshift=10.5cm, yshift=-14.3cm]current page.north west) --
+    ([xshift=19.5cm, yshift=-14.3cm]current page.north west);
+
+  %% -- INTEGRANTES --
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-14.7cm]current page.north west)
+  {\textcolor{labelcol}{\fontsize{8}{10}\bfseries\selectfont
+    REALIZADO POR}};
+
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-15.4cm]current page.north west)
+  {\parbox{8.5cm}{\color{white}\fontsize{10}{14}\selectfont
+    \textbullet\enspace Coila Canaza, Jeffrey Benjam\'{i}n\\
+    \textbullet\enspace Cruz Ticlla, Gian Carlos\\
+    \textbullet\enspace Medina Barrios, Gustavo David\\
+    \textbullet\enspace Montes Yato, Mauricio Gonzalo\\
+    \textbullet\enspace Raymundiz Zambrano, Jorge}};
+
+  \draw[white!30!bgred, line width=0.4pt]
+    ([xshift=10.5cm, yshift=-19.2cm]current page.north west) --
+    ([xshift=19.5cm, yshift=-19.2cm]current page.north west);
+
+  %% -- CARRERA --
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-19.6cm]current page.north west)
+  {\textcolor{labelcol}{\fontsize{8}{10}\bfseries\selectfont
+    CARRERA}};
+
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-20.3cm]current page.north west)
+  {\textcolor{white}{\fontsize{10}{12}\selectfont
+    Ingenier\'{i}a de Sistemas}};
+
+  \draw[white!30!bgred, line width=0.4pt]
+    ([xshift=10.5cm, yshift=-21.0cm]current page.north west) --
+    ([xshift=19.5cm, yshift=-21.0cm]current page.north west);
+
+  %% -- CATEDRATICO --
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-21.4cm]current page.north west)
+  {\textcolor{labelcol}{\fontsize{8}{10}\bfseries\selectfont
+    CATEDR\'{A}TICO}};
+
+  \node[anchor=north west]
+  at ([xshift=10.5cm, yshift=-22.1cm]current page.north west)
+  {\textcolor{white}{\fontsize{10}{12}\selectfont
+    Ana Lucia Velazco Meza}};
+
+  \draw[white!30!bgred, line width=0.4pt]
+    ([xshift=10.5cm, yshift=-22.8cm]current page.north west) --
+    ([xshift=19.5cm, yshift=-22.8cm]current page.north west);
+
+\end{tikzpicture}
+\null
+\clearpage

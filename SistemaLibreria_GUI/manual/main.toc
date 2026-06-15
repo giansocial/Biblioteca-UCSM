@@ -1,0 +1,76 @@
+\babel@toc {spanish}{}\relax 
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducci\'{o}n}{6}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Alcance del sistema}{6}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Tecnolog\'{i}as utilizadas}{6}{subsection.1.2}%
+\contentsline {section}{\numberline {2}Requisitos del Sistema}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Requisitos de hardware}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Requisitos de software}{7}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Instalaci\'{o}n y Configuraci\'{o}n}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Compilaci\'{o}n del servidor}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Ejecuci\'{o}n del servidor}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Estructura de archivos}{8}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Gu\'{i}a R\'{a}pida: Probar el Sistema desde Cero}{9}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Paso 1: Clonar el repositorio}{9}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Paso 2: Compilar el proyecto}{9}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Paso 3: Ejecutar el servidor}{9}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Paso 4: Abrir el navegador}{9}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Paso 5: Explorar los Materiales}{10}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Paso 6: Explorar los Usuarios}{11}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Paso 7: Ver los Pr\'{e}stamos}{12}{subsection.4.7}%
+\contentsline {subsection}{\numberline {4.8}Paso 8: Registrar un nuevo Pr\'{e}stamo}{13}{subsection.4.8}%
+\contentsline {subsection}{\numberline {4.9}Paso 9: Registrar un nuevo Usuario con RENIEC}{14}{subsection.4.9}%
+\contentsline {subsection}{\numberline {4.10}Paso 10: Usar el Esc\'{a}ner de C\'{o}digos de Barras}{15}{subsection.4.10}%
+\contentsline {subsection}{\numberline {4.11}Paso 11: Ver Reportes y Anal\'{i}tica}{16}{subsection.4.11}%
+\contentsline {subsection}{\numberline {4.12}Paso 12: Registrar una Devoluci\'{o}n}{16}{subsection.4.12}%
+\contentsline {section}{\numberline {5}Interfaz Principal}{17}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Barra de navegaci\'{o}n}{17}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Dashboard}{18}{subsection.5.2}%
+\contentsline {section}{\numberline {6}M\'{o}dulo de Materiales}{18}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Visualizaci\'{o}n de materiales}{18}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}B\'{u}squeda y filtrado}{19}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Registro de materiales}{19}{subsection.6.3}%
+\contentsline {section}{\numberline {7}M\'{o}dulo de Usuarios}{20}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Visualizaci\'{o}n de usuarios}{20}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Registro de usuarios}{20}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Consulta RENIEC autom\'{a}tica}{20}{subsection.7.3}%
+\contentsline {section}{\numberline {8}M\'{o}dulo de Pr\'{e}stamos}{21}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Visualizaci\'{o}n de pr\'{e}stamos}{21}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Registro de pr\'{e}stamos}{21}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Devoluci\'{o}n de materiales}{22}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Esc\'{a}ner de C\'{o}digos de Barras}{22}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Formatos soportados}{23}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Uso del esc\'{a}ner}{23}{subsection.9.2}%
+\contentsline {section}{\numberline {10}M\'{o}dulo de Reportes y Anal\'{i}tica}{23}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Gr\'{a}ficas disponibles}{24}{subsection.10.1}%
+\contentsline {section}{\numberline {11}Datos Precargados}{24}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Materiales (110 registros)}{25}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Usuarios (35 registros)}{25}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Pr\'{e}stamos (55 registros)}{26}{subsection.11.3}%
+\contentsline {section}{\numberline {12}Arquitectura del Sistema}{26}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Arquitectura general}{26}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Endpoints de la API REST}{26}{subsection.12.2}%
+\contentsline {section}{\numberline {13}Conceptos de Programaci\'{o}n Orientada a Objetos}{27}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Abstracci\'{o}n y Encapsulamiento}{27}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Herencia}{27}{subsection.13.2}%
+\contentsline {subsubsection}{\numberline {13.2.1}Herencia p\'{u}blica}{27}{subsubsection.13.2.1}%
+\contentsline {subsubsection}{\numberline {13.2.2}Herencia protegida y privada}{28}{subsubsection.13.2.2}%
+\contentsline {subsection}{\numberline {13.3}Polimorfismo}{28}{subsection.13.3}%
+\contentsline {subsubsection}{\numberline {13.3.1}Funciones virtuales y binding din\'{a}mico}{28}{subsubsection.13.3.1}%
+\contentsline {subsubsection}{\numberline {13.3.2}Clases abstractas e interfaces}{28}{subsubsection.13.3.2}%
+\contentsline {subsection}{\numberline {13.4}Templates (Plantillas)}{29}{subsection.13.4}%
+\contentsline {subsection}{\numberline {13.5}Sobrecarga de Operadores}{29}{subsection.13.5}%
+\contentsline {subsection}{\numberline {13.6}Funciones y Clases Amigas}{29}{subsection.13.6}%
+\contentsline {subsection}{\numberline {13.7}Miembros Est\'{a}ticos}{30}{subsection.13.7}%
+\contentsline {subsection}{\numberline {13.8}Smart Pointers}{30}{subsection.13.8}%
+\contentsline {subsection}{\numberline {13.9}Method Chaining}{30}{subsection.13.9}%
+\contentsline {subsection}{\numberline {13.10}Jerarqu\'{i}a de Excepciones}{30}{subsection.13.10}%
+\contentsline {subsection}{\numberline {13.11}Principios SOLID}{31}{subsection.13.11}%
+\contentsline {section}{\numberline {14}Resoluci\'{o}n de Problemas Comunes}{32}{section.14}%
+\contentsline {subsection}{\numberline {14.1}El servidor no inicia}{32}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}Error de compilaci\'{o}n}{32}{subsection.14.2}%
+\contentsline {subsection}{\numberline {14.3}La consulta RENIEC no funciona}{32}{subsection.14.3}%
+\contentsline {subsection}{\numberline {14.4}El esc\'{a}ner no detecta c\'{o}digos}{32}{subsection.14.4}%
+\contentsline {subsection}{\numberline {14.5}Los datos no se guardan}{33}{subsection.14.5}%
+\contentsline {section}{\numberline {15}Glosario}{33}{section.15}%
+\contentsline {section}{Anexos}{35}{section.15}%
